@@ -1,0 +1,5 @@
+/target
+
+memo*
+.env*
+db/*
