@@ -2,8 +2,9 @@
 use std::sync::Arc;
 
 // Axum
-use axum::{http::StatusCode, Router};
+use axum::{Router, http::StatusCode};
 
+use config::jwt::get_config;
 // Env
 use dotenv::dotenv;
 
@@ -13,13 +14,22 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 // User Defined Modules
 pub mod config {
     pub mod database;
+    pub mod jwt;
 }
 
 pub mod middleware {}
 
-pub mod domain {}
+pub mod domain {
+    pub mod auth;
+    pub mod user;
+}
 
-pub mod global {}
+pub mod global {
+    pub mod constants;
+    pub mod errors;
+}
+
+use crate::domain::auth::route::get_router as auth_router;
 
 #[tokio::main]
 async fn main() {
@@ -38,9 +48,20 @@ async fn main() {
     let pool = config::database::create_connection_pool().await;
     let pool = Arc::new(pool);
 
-    let app = Router::new().route("/", axum::routing::get(|| async { "{\"status\": \"OK\"}" }));
+    let auth_config = Arc::new(get_config());
 
-    let app = app.fallback(|| async { (StatusCode::NOT_FOUND, "API NOT FOUND") });
+    // public router
+    let auth_router = auth_router(&pool, &auth_config);
+    let public_router = Router::new().nest("/api/v1/auth", auth_router);
+
+    // private router
+
+    let app = Router::new()
+        .route("/", axum::routing::get(|| async { "{\"status\": \"OK\"}" }))
+        .merge(public_router);
+
+    let app =
+        app.fallback(|| async { (StatusCode::NOT_FOUND, "존재하지 않는 API입니다.") });
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     tracing::debug!("listening on {}", listener.local_addr().unwrap());
