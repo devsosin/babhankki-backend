@@ -57,7 +57,10 @@ async fn main() {
     // private router
 
     let app = Router::new()
-        .route("/", axum::routing::get(|| async { "{\"status\": \"OK\"}" }))
+        .route(
+            "/api/v1",
+            axum::routing::get(|| async { "{\"status\": \"OK\"}" }),
+        )
         .merge(public_router);
 
     let app =

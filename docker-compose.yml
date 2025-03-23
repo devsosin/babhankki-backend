@@ -3,7 +3,7 @@ version: "3"
 name: "server"
 
 services:
-  test-db:
+  db:
     image: postgres:latest
     environment:
       - POSTGRES_USER=test
@@ -17,3 +17,14 @@ services:
       test: ["CMD-SHELL", "pg_isready -U test -d test_db"]
       interval: 6s
       retries: 5
+      
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
