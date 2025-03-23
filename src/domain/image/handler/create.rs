@@ -6,18 +6,18 @@ use serde_json::json;
 
 use crate::{
     domain::image::{
-        dto::req::NewImage, usecase::create::CreateImageUsecase, utils::validator::is_valid,
+        dto::req::NewImage,
+        repository::save::SaveImageRepoImpl,
+        usecase::create::{CreateImageUsecase, CreateImageUsecaseImpl},
+        utils::validator::is_valid,
     },
     global::errors::CustomError,
 };
 
-pub async fn create_image<T>(
-    Extension(usecase): Extension<T>,
+pub async fn create_image(
+    Extension(usecase): Extension<Arc<CreateImageUsecaseImpl<SaveImageRepoImpl>>>,
     Json(image): Json<NewImage>,
-) -> impl IntoResponse
-where
-    T: CreateImageUsecase,
-{
+) -> impl IntoResponse {
     if image.get_file_name().is_empty() {
         return CustomError::ValidationError("Image Empty".to_string()).into_response();
     }

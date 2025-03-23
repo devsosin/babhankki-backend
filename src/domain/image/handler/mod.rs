@@ -18,9 +18,6 @@ pub fn create_router(pool: &Arc<PgPool>, bucket: &Arc<Bucket>) -> Router {
     let usecase = CreateImageUsecaseImpl::new(repository, bucket);
 
     Router::new()
-        .route(
-            "/",
-            post(create_image::<CreateImageUsecaseImpl<SaveImageRepoImpl>>),
-        )
+        .route("/", post(create_image))
         .layer(Extension(Arc::new(usecase)))
 }

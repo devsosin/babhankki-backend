@@ -26,6 +26,10 @@ sqlx = { version = "0.8.3", features = [
     "chrono",
 ] }
 
+rust-s3 = "0.35.1"
+regex = "1.11.1"
+uuid = { version = "1.16.0", features = ["v4"] }
+
 anyhow = "1.0.97"
 
 [dev-dependencies]

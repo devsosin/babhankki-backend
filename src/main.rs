@@ -4,7 +4,7 @@ use std::sync::Arc;
 // Axum
 use axum::{Router, http::StatusCode};
 
-use config::jwt::get_config;
+use config::{aws::get_bucket, jwt::get_config};
 // Env
 use dotenv::dotenv;
 
@@ -13,6 +13,7 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 // User Defined Modules
 pub mod config {
+    pub mod aws;
     pub mod database;
     pub mod jwt;
 }
@@ -21,15 +22,20 @@ pub mod middleware {}
 
 pub mod domain {
     pub mod auth;
+    pub mod image;
     pub mod user;
 }
 
 pub mod global {
+    pub mod api;
     pub mod constants;
     pub mod errors;
+    pub mod utils;
 }
 
-use crate::domain::auth::route::get_router as auth_router;
+use crate::domain::{
+    auth::route::get_router as auth_router, image::route::get_router as image_router,
+};
 
 #[tokio::main]
 async fn main() {
@@ -50,9 +56,14 @@ async fn main() {
 
     let auth_config = Arc::new(get_config());
 
+    let bucket = Arc::new(get_bucket());
+
     // public router
     let auth_router = auth_router(&pool, &auth_config);
-    let public_router = Router::new().nest("/api/v1/auth", auth_router);
+    let image_router = image_router(&pool, &bucket);
+    let public_router = Router::new()
+        .nest("/api/v1/auth", auth_router)
+        .nest("/api/v1/image", image_router);
 
     // private router
 
