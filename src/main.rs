@@ -22,7 +22,11 @@ pub mod middleware {}
 
 pub mod domain {
     pub mod auth;
+    pub mod banner;
+    pub mod content;
     pub mod image;
+    pub mod lucky;
+    pub mod restaurant;
     pub mod user;
 }
 
@@ -35,6 +39,7 @@ pub mod global {
 
 use crate::domain::{
     auth::route::get_router as auth_router, image::route::get_router as image_router,
+    restaurant::route::get_router as restaurant_router,
 };
 
 #[tokio::main]
@@ -61,9 +66,11 @@ async fn main() {
     // public router
     let auth_router = auth_router(&pool, &auth_config);
     let image_router = image_router(&pool, &bucket);
+    let restaurant_router = restaurant_router(&pool);
     let public_router = Router::new()
         .nest("/api/v1/auth", auth_router)
-        .nest("/api/v1/image", image_router);
+        .nest("/api/v1/image", image_router)
+        .nest("/api/v1/restaurant", restaurant_router);
 
     // private router
 
