@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use delete::delete_restaurants;
+use delete::delete_restaurant;
 use get_list::get_restaurants;
 use save::save_restaurant;
 use sqlx::PgPool;
@@ -41,6 +41,6 @@ impl RestaurantRepository for RestaurantRepoImpl {
     }
 
     async fn delete_restaurant(&self, restaurant_id: i32) -> Result<(), Arc<CustomError>> {
-        delete_restaurants(&self.pool, restaurant_id).await
+        delete_restaurant(&self.pool, restaurant_id).await
     }
 }

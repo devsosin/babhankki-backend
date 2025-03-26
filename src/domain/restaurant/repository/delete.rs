@@ -4,7 +4,7 @@ use sqlx::PgPool;
 
 use crate::global::{constants::DeleteResult, errors::CustomError};
 
-pub async fn delete_restaurants(pool: &PgPool, restaurant_id: i32) -> Result<(), Arc<CustomError>> {
+pub async fn delete_restaurant(pool: &PgPool, restaurant_id: i32) -> Result<(), Arc<CustomError>> {
     let result = sqlx::query_as::<_, DeleteResult>(
         r"
         WITH DeleteRestaurant AS (
