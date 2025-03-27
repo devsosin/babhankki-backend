@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use axum::{
-    http::{header, Response},
-    response::IntoResponse,
     Extension, Json,
+    http::{Response, header},
+    response::IntoResponse,
 };
 use axum_extra::extract::cookie::{Cookie, SameSite};
 
@@ -13,7 +13,6 @@ use serde_json::json;
 use crate::{
     config::jwt::AuthConfig,
     domain::auth::{dto::req::LoginInfo, usecase::login::LoginUserUsecase, utils::jwt::create_jwt},
-    
 };
 
 pub async fn login<T>(
@@ -34,6 +33,7 @@ where
     let access_token = create_jwt(
         user_info.get_id(),
         Some(user_info.get_username().to_string()),
+        user_info.is_admin(),
         auth_config.get_access(),
         60, // 1시간
     )
@@ -41,6 +41,7 @@ where
     let refresh_token = create_jwt(
         user_info.get_id(),
         Some(user_info.get_username().to_string()),
+        false, // 보안용
         auth_config.get_refresh(),
         43200, // 30일
     )

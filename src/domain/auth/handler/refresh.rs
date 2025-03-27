@@ -54,6 +54,7 @@ where
     let access_token = create_jwt(
         user_info.get_id(),
         Some(user_info.get_username().to_string()),
+        user_info.is_admin(),
         auth_config.get_access(),
         60, // 1시간
     )
@@ -61,6 +62,7 @@ where
     let refresh_token = create_jwt(
         user_info.get_id(),
         Some(user_info.get_username().to_string()),
+        false, // 보안용
         auth_config.get_refresh(),
         43200, // 30일
     )

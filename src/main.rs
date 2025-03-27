@@ -18,7 +18,7 @@ pub mod config {
     pub mod jwt;
 }
 
-pub mod middleware {}
+pub mod middleware;
 
 pub mod domain {
     pub mod auth;
@@ -37,9 +37,12 @@ pub mod global {
     pub mod utils;
 }
 
+use middleware::auth::verify;
+
 use crate::domain::{
-    auth::route::get_router as auth_router, image::route::get_router as image_router,
-    restaurant::route::get_router as restaurant_router,
+    auth::route::get_router as auth_router, banner::route::get_router as banner_router,
+    content::route::get_router as content_router, image::route::get_router as image_router,
+    lucky::route::get_router as lucky_router, restaurant::route::get_router as restaurant_router,
 };
 
 #[tokio::main]
@@ -63,23 +66,33 @@ async fn main() {
 
     let bucket = Arc::new(get_bucket());
 
-    // public router
+    // routers
     let auth_router = auth_router(&pool, &auth_config);
     let image_router = image_router(&pool, &bucket);
     let restaurant_router = restaurant_router(&pool);
-    let public_router = Router::new()
-        .nest("/api/v1/auth", auth_router)
-        .nest("/api/v1/image", image_router)
-        .nest("/api/v1/restaurant", restaurant_router);
+    let banner_router = banner_router(&pool);
+    let lucky_router = lucky_router(&pool);
+    let content_router = content_router(&pool);
+
+    // public router
+    let public_router = Router::new().nest("/auth", auth_router);
 
     // private router
+    let private_router = Router::new()
+        .nest("/image", image_router)
+        .nest("/restaurant", restaurant_router)
+        .nest("/banner", banner_router)
+        .nest("/lucky", lucky_router)
+        .nest("/content", content_router)
+        .layer(axum::middleware::from_fn_with_state(auth_config, verify));
 
     let app = Router::new()
         .route(
             "/api/v1",
             axum::routing::get(|| async { "{\"status\": \"OK\"}" }),
         )
-        .merge(public_router);
+        .nest("/api/v1", public_router)
+        .nest("/api/v1", private_router);
 
     let app =
         app.fallback(|| async { (StatusCode::NOT_FOUND, "존재하지 않는 API입니다.") });

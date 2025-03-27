@@ -10,11 +10,13 @@ pub struct TokenClaims {
     pub iat: usize,
     pub exp: usize,
     pub username: Option<String>,
+    pub is_admin: bool,
 }
 
 pub fn create_jwt(
     user_id: i64,
     username: Option<String>,
+    is_admin: bool,
     jwt_secret: &str,
     exp_time: i64,
 ) -> JWT_Result<String> {
@@ -26,6 +28,7 @@ pub fn create_jwt(
         iat,
         exp,
         username,
+        is_admin,
     };
 
     encode(

@@ -3,11 +3,15 @@ use std::sync::Arc;
 use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
 use serde_json::json;
 
-use crate::domain::content::{dto::request::NewContent, usecase::ContentUsecase};
+use crate::{
+    domain::content::{dto::request::NewContent, usecase::ContentUsecase},
+    global::errors::CustomError,
+    middleware::auth::AuthInfo,
+};
 
 pub async fn create_content<T>(
     Extension(usecase): Extension<Arc<T>>,
-    // Extension(user_id): Extension<i64>,
+    Extension(auth_info): Extension<AuthInfo>,
     Json(new_content): Json<NewContent>,
 ) -> impl IntoResponse
 where
@@ -15,6 +19,10 @@ where
 {
     tracing::debug!("CALL: Create Content");
     tracing::info!("Create Content : {}", new_content.get_question());
+
+    if !auth_info.is_admin() {
+        return CustomError::Unauthorized("Not Admin".to_string()).into_response();
+    }
 
     match usecase.create_content(&new_content).await {
         Ok(id) => {

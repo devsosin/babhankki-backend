@@ -123,6 +123,7 @@ impl User {
             self.nickname.to_string(),
             self.login_type.parse().unwrap(),
             self.phone.clone(),
+            self.is_admin,
         )
     }
 }
