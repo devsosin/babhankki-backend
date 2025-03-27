@@ -4,6 +4,7 @@ use delete::delete_lucky;
 use get_list::get_luckys;
 use save::save_lucky;
 use sqlx::PgPool;
+use update::update_lucky;
 
 use crate::global::errors::CustomError;
 
@@ -12,6 +13,7 @@ use super::entity::Lucky;
 mod delete;
 mod get_list;
 mod save;
+mod update;
 
 pub struct LuckyRepoImpl {
     pool: Arc<PgPool>,
@@ -23,6 +25,7 @@ pub trait LuckyRepository: Send + Sync {
     async fn save_lucky(&self, lucky: Lucky) -> Result<i32, Arc<CustomError>>;
     async fn get_luckys(&self) -> Result<Vec<Lucky>, Arc<CustomError>>;
     async fn delete_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>>;
 }
 
 impl LuckyRepoImpl {
@@ -42,5 +45,9 @@ impl LuckyRepository for LuckyRepoImpl {
 
     async fn delete_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>> {
         delete_lucky(&self.pool, lucky_id).await
+    }
+
+    async fn update_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>> {
+        update_lucky(&self.pool, lucky_id).await
     }
 }

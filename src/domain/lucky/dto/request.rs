@@ -14,7 +14,7 @@ impl NewLucky {
     }
 
     pub fn to_entity(&self) -> Lucky {
-        Lucky::new(self.is_taro, self.content.clone())
+        Lucky::new(self.is_taro, self.content.clone(), true)
     }
 
     pub fn get_content(&self) -> &str {

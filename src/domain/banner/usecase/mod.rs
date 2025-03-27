@@ -24,7 +24,8 @@ pub trait BannerUsecase: Send + Sync {
     // reqDto, resDto
     async fn create_banner(&self, new_banner: &NewBanner) -> Result<i32, Arc<CustomError>>;
     async fn read_banners(&self) -> Result<Vec<Banner>, Arc<CustomError>>;
-    async fn delete_banner(&self, restaurant_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn delete_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> BannerUsecase for BannerUsecaseImpl<T>
@@ -41,5 +42,9 @@ where
 
     async fn delete_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>> {
         self.repository.delete_banner(banner_id).await
+    }
+
+    async fn update_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>> {
+        self.repository.update_banner(banner_id).await
     }
 }

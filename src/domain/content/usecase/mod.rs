@@ -25,6 +25,7 @@ pub trait ContentUsecase: Send + Sync {
     async fn create_content(&self, new_content: &NewContent) -> Result<i32, Arc<CustomError>>;
     async fn read_contents(&self) -> Result<Vec<Content>, Arc<CustomError>>;
     async fn delete_content(&self, content_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_content(&self, content_id: i32) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> ContentUsecase for ContentUsecaseImpl<T>
@@ -41,5 +42,9 @@ where
 
     async fn delete_content(&self, content_id: i32) -> Result<(), Arc<CustomError>> {
         self.repository.delete_content(content_id).await
+    }
+
+    async fn update_content(&self, content_id: i32) -> Result<(), Arc<CustomError>> {
+        self.repository.update_content(content_id).await
     }
 }

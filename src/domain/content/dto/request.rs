@@ -13,7 +13,7 @@ impl NewContent {
     }
 
     pub fn to_entity(&self) -> Content {
-        Content::new(self.question.clone())
+        Content::new(self.question.clone(), true)
     }
 
     pub fn get_question(&self) -> &str {

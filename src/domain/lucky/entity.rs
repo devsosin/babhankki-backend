@@ -5,14 +5,16 @@ pub struct Lucky {
     id: Option<i32>,
     is_taro: bool,
     content: String,
+    is_active: bool,
 }
 
 impl Lucky {
-    pub fn new(is_taro: bool, content: String) -> Self {
+    pub fn new(is_taro: bool, content: String, is_active: bool) -> Self {
         Self {
             id: None,
             is_taro,
             content,
+            is_active,
         }
     }
 

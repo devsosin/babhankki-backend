@@ -2,7 +2,11 @@ use std::sync::Arc;
 
 use crate::global::errors::CustomError;
 
-use super::{dto::request::NewRestaurant, entity::Restaurant, repository::RestaurantRepository};
+use super::{
+    dto::request::{EditRestaurant, NewRestaurant},
+    entity::Restaurant,
+    repository::RestaurantRepository,
+};
 
 pub struct RestaurantUsecaseImpl<T>
 where
@@ -28,6 +32,11 @@ pub trait RestaurantUsecase: Send + Sync {
     ) -> Result<i32, Arc<CustomError>>;
     async fn read_restaurants(&self) -> Result<Vec<Restaurant>, Arc<CustomError>>;
     async fn delete_restaurant(&self, restaurant_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_restaurant(
+        &self,
+        restaurant_id: i32,
+        edit_restaurant: EditRestaurant,
+    ) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> RestaurantUsecase for RestaurantUsecaseImpl<T>
@@ -49,5 +58,14 @@ where
 
     async fn delete_restaurant(&self, restaurant_id: i32) -> Result<(), Arc<CustomError>> {
         self.repository.delete_restaurant(restaurant_id).await
+    }
+
+    async fn update_restaurant(
+        &self,
+        restaurant_id: i32,
+        edit_restaurant: EditRestaurant,
+    ) -> Result<(), Arc<CustomError>> {
+        let restaurant_update = edit_restaurant.to_entity(restaurant_id);
+        self.repository.update_restaurant(restaurant_update).await
     }
 }

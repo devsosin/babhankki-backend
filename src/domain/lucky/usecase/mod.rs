@@ -25,6 +25,7 @@ pub trait LuckyUsecase: Send + Sync {
     async fn create_lucky(&self, new_lucky: &NewLucky) -> Result<i32, Arc<CustomError>>;
     async fn read_luckys(&self) -> Result<Vec<Lucky>, Arc<CustomError>>;
     async fn delete_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> LuckyUsecase for LuckyUsecaseImpl<T>
@@ -41,5 +42,9 @@ where
 
     async fn delete_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>> {
         self.repository.delete_lucky(lucky_id).await
+    }
+
+    async fn update_lucky(&self, lucky_id: i32) -> Result<(), Arc<CustomError>> {
+        self.repository.update_lucky(lucky_id).await
     }
 }

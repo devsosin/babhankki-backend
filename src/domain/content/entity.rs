@@ -4,11 +4,16 @@ use serde::{Deserialize, Serialize};
 pub struct Content {
     id: Option<i32>,
     question: String,
+    is_active: bool,
 }
 
 impl Content {
-    pub fn new(question: String) -> Self {
-        Self { id: None, question }
+    pub fn new(question: String, is_active: bool) -> Self {
+        Self {
+            id: None,
+            question,
+            is_active,
+        }
     }
 
     pub fn get_question(&self) -> &str {
