@@ -14,8 +14,8 @@ pub async fn delete_lucky(pool: &PgPool, lucky_id: i32) -> Result<(), Arc<Custom
         )
         SELECT 
             true AS is_exist,
-            true AS is_authroized,
-            (COUNT(*) FROM DeleteLucky) AS delete_count
+            true AS is_authorized,
+            (SELECT COUNT(*) FROM DeleteLucky) AS delete_count
         ",
     )
     .bind(lucky_id)

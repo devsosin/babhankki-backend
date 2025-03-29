@@ -60,6 +60,7 @@ pub async fn verify(
             }),
         )
     })?;
+    let token = token.replace("Bearer ", "");
 
     let claims = decode_jwt(&token, &config.get_access()).map_err(|e| {
         let err_msg = format!("Error(Verify): {:?}", &e);

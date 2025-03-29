@@ -14,8 +14,8 @@ pub async fn delete_content(pool: &PgPool, content_id: i32) -> Result<(), Arc<Cu
         )
         SELECT 
             true AS is_exist,
-            true AS is_authroized,
-            (COUNT(*) FROM DeleteContent) AS delete_count
+            true AS is_authorized,
+            (SELECT COUNT(*) FROM DeleteContent) AS delete_count
         ",
     )
     .bind(content_id)

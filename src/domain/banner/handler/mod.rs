@@ -29,11 +29,11 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         )
         .route("/", get(read_banners::<BannerUsecaseImpl<BannerRepoImpl>>))
         .route(
-            "/:banner_id",
+            "/{banner_id}",
             delete(delete_banner::<BannerUsecaseImpl<BannerRepoImpl>>),
         )
         .route(
-            "/:banner_id",
+            "/{banner_id}",
             put(update_banner::<BannerUsecaseImpl<BannerRepoImpl>>),
         )
         .layer(Extension(Arc::new(usecase)))

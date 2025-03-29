@@ -9,14 +9,15 @@ pub async fn save_restaurant(
     restaurant: Restaurant,
 ) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_restaurant (name, map_key, city, region) 
-            VALUES ($1, $2, $3, $4)
+        "INSERT INTO tb_restaurant (name, map_key, image_key, city, region) 
+            VALUES ($1, $2, $3, $4, $5)
             ON CONFLICT (map_key) DO NOTHING
             RETURNING id;
     ",
     )
     .bind(restaurant.get_name())
     .bind(restaurant.get_map_key())
+    .bind(restaurant.get_image_key())
     .bind(restaurant.get_city())
     .bind(restaurant.get_region())
     .fetch_one(pool)

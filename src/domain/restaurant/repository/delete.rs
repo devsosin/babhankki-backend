@@ -14,8 +14,8 @@ pub async fn delete_restaurant(pool: &PgPool, restaurant_id: i32) -> Result<(), 
         )
         SELECT 
             true AS is_exist,
-            true AS is_authroized,
-            (COUNT(*) FROM DeleteRestaurant) AS delete_count
+            true AS is_authorized,
+            (SELECT COUNT(*) FROM DeleteRestaurant) AS delete_count
         ",
     )
     .bind(restaurant_id)

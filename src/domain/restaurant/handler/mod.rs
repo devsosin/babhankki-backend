@@ -32,11 +32,11 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
             get(read_restaurants::<RestaurantUsecaseImpl<RestaurantRepoImpl>>),
         )
         .route(
-            "/:restaurant_id",
+            "/{restaurant_id}",
             delete(delete_restaurant::<RestaurantUsecaseImpl<RestaurantRepoImpl>>),
         )
         .route(
-            "/:restaurant_id",
+            "/{restaurant_id}",
             put(update_restaurant::<RestaurantUsecaseImpl<RestaurantRepoImpl>>),
         )
         .layer(Extension(Arc::new(usecase)))

@@ -25,11 +25,11 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         .route("/", post(create_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>))
         .route("/", get(read_luckys::<LuckyUsecaseImpl<LuckyRepoImpl>>))
         .route(
-            "/:lucky_id",
+            "/{lucky_id}",
             delete(delete_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>),
         )
         .route(
-            "/:lucky_id",
+            "/{lucky_id}",
             put(update_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>),
         )
         .layer(Extension(Arc::new(usecase)))

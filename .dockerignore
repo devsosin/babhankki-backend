@@ -6,3 +6,4 @@ tests/
 Dockerfile
 scripts/
 migrations/
+deploy.sh

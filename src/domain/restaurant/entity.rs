@@ -34,6 +34,9 @@ impl Restaurant {
     pub fn get_map_key(&self) -> &str {
         &self.map_key
     }
+    pub fn get_image_key(&self) -> &str {
+        &self.image_key
+    }
     pub fn get_city(&self) -> &str {
         &self.city
     }

@@ -8,6 +8,11 @@ use config::{aws::get_bucket, jwt::get_config};
 // Env
 use dotenv::dotenv;
 
+use hyper::{
+    Method,
+    header::{AUTHORIZATION, CONTENT_TYPE},
+};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 // Logging
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -86,18 +91,31 @@ async fn main() {
         .nest("/content", content_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify));
 
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::exact("http://localhost".parse().unwrap())) // Replace with your frontend origin
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::DELETE,
+            Method::OPTIONS,
+        ])
+        .allow_headers([CONTENT_TYPE, AUTHORIZATION])
+        .allow_credentials(true); // Allow cookies and credentials
+
     let app = Router::new()
         .route(
             "/api/v1",
             axum::routing::get(|| async { "{\"status\": \"OK\"}" }),
         )
         .nest("/api/v1", public_router)
-        .nest("/api/v1", private_router);
+        .nest("/api/v1", private_router)
+        .layer(cors);
 
     let app =
         app.fallback(|| async { (StatusCode::NOT_FOUND, "존재하지 않는 API입니다.") });
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
     tracing::debug!("listening on {}", listener.local_addr().unwrap());
 
     axum::serve(listener, app).await.unwrap();

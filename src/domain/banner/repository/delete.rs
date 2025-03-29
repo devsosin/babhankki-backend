@@ -14,8 +14,8 @@ pub async fn delete_banner(pool: &PgPool, banner_id: i32) -> Result<(), Arc<Cust
         )
         SELECT 
             true AS is_exist,
-            true AS is_authroized,
-            (COUNT(*) FROM DeleteBanner) AS delete_count
+            true AS is_authorized,
+            (SELECT COUNT(*) FROM DeleteBanner) AS delete_count
         ",
     )
     .bind(banner_id)

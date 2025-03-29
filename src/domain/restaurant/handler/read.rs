@@ -20,7 +20,7 @@ where
     }
 
     match usecase.read_restaurants().await {
-        Ok(result) => (StatusCode::OK, Json(json!(result))).into_response(),
+        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }
