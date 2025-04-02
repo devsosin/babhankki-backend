@@ -31,6 +31,7 @@ pub mod domain {
     pub mod content;
     pub mod image;
     pub mod lucky;
+    pub mod push;
     pub mod restaurant;
     pub mod user;
 }
