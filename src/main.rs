@@ -1,18 +1,18 @@
 // Rust Base Library
 use std::sync::Arc;
+use tokio::sync::Mutex;
 
 // Axum
-use axum::{Router, http::StatusCode};
-
-use config::{aws::get_bucket, jwt::get_config};
-// Env
-use dotenv::dotenv;
-
+use axum::{Extension, Router, http::StatusCode};
 use hyper::{
     Method,
     header::{AUTHORIZATION, CONTENT_TYPE},
 };
 use tower_http::cors::{AllowOrigin, CorsLayer};
+
+// Env
+use dotenv::dotenv;
+
 // Logging
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -20,6 +20,7 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 pub mod config {
     pub mod aws;
     pub mod database;
+    pub mod google;
     pub mod jwt;
 }
 
@@ -31,6 +32,7 @@ pub mod domain {
     pub mod content;
     pub mod image;
     pub mod lucky;
+    pub mod notification;
     pub mod push;
     pub mod restaurant;
     pub mod user;
@@ -43,13 +45,21 @@ pub mod global {
     pub mod utils;
 }
 
+use config::{aws::get_bucket, jwt::get_config};
+
+use global::api::token::TokenManager;
+
 use middleware::auth::verify;
 
 use crate::domain::{
     auth::route::get_router as auth_router, banner::route::get_router as banner_router,
     content::route::get_router as content_router, image::route::get_router as image_router,
-    lucky::route::get_router as lucky_router, restaurant::route::get_router as restaurant_router,
+    lucky::route::get_router as lucky_router,
+    notification::route::get_router as notification_router,
+    restaurant::route::get_router as restaurant_router,
 };
+
+pub type SharedTokenManager = Arc<Mutex<TokenManager>>;
 
 #[tokio::main]
 async fn main() {
@@ -65,6 +75,12 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
+    let shared_token_manager = {
+        let manager = TokenManager::new(&config::google::get_google_credential_location().await)
+            .expect("Failed to create token manager");
+        SharedTokenManager::new(Mutex::new(manager))
+    };
+
     let pool = config::database::create_connection_pool().await;
     let pool = Arc::new(pool);
 
@@ -79,6 +95,7 @@ async fn main() {
     let banner_router = banner_router(&pool);
     let lucky_router = lucky_router(&pool);
     let content_router = content_router(&pool);
+    let notification_router = notification_router(&pool);
 
     // public router
     let public_router = Router::new().nest("/auth", auth_router);
@@ -90,7 +107,9 @@ async fn main() {
         .nest("/banner", banner_router)
         .nest("/lucky", lucky_router)
         .nest("/content", content_router)
-        .layer(axum::middleware::from_fn_with_state(auth_config, verify));
+        .nest("/notification", notification_router)
+        .layer(axum::middleware::from_fn_with_state(auth_config, verify))
+        .layer(Extension(shared_token_manager));
 
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::exact("http://localhost".parse().unwrap())) // Replace with your frontend origin

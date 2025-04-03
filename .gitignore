@@ -3,3 +3,7 @@
 memo*
 .env*
 db/*
+
+credentials.json
+
+deploy.sh
