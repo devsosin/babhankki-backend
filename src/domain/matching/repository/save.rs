@@ -10,7 +10,6 @@ pub async fn save_matching(pool: &PgPool, matching: Matching) -> Result<i32, Arc
     let result = sqlx::query(
         "INSERT INTO tb_matching (title, status, target_dt) 
             VALUES ($1, 'wait', $3)
-            ON CONFLICT (file_key) DO NOTHING
             RETURNING id;
     ",
     )

@@ -8,7 +8,7 @@ use crate::{domain::matching::usecase::MatchingUsecase, middleware::auth::AuthIn
 pub async fn delete_queue<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(queue_id): Path<i32>,
+    Path(queue_id): Path<i64>,
 ) -> impl IntoResponse
 where
     T: MatchingUsecase,

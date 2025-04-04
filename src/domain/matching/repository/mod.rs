@@ -1,6 +1,9 @@
 use chrono::NaiveDate;
 use get_by_id::get_matching;
 use get_list::get_matchings;
+use group::{
+    delete::delete_group, get_list::get_group_members, save::save_groups, update::update_group,
+};
 use queue::{delete::delete_queue, get_list::get_queues, save::save_queue};
 use save::save_matching;
 use sqlx::PgPool;
@@ -8,12 +11,19 @@ use std::sync::Arc;
 
 use crate::global::errors::CustomError;
 
-use super::entity::{Matching, MatchingQueue};
+use super::entity::{Matching, MatchingGroup, MatchingQueue};
 
 mod queue {
     pub mod delete;
     pub mod get_list;
     pub mod save;
+}
+
+mod group {
+    pub mod delete;
+    pub mod get_list;
+    pub mod save;
+    pub mod update;
 }
 
 mod get_by_id;
@@ -31,7 +41,7 @@ pub trait MatchingRepository: Send + Sync {
     async fn delete_matching_queue(
         &self,
         user_id: i64,
-        queue_id: i32,
+        queue_id: i64,
     ) -> Result<(), Arc<CustomError>>;
 
     // 유저 정보도 가져와야함
@@ -51,6 +61,15 @@ pub trait MatchingRepository: Send + Sync {
         user_id: i64,
         matching_id: i32,
     ) -> Result<Matching, Arc<CustomError>>;
+
+    async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>>;
+    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn get_group_members(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+    ) -> Result<Vec<MatchingGroup>, Arc<CustomError>>;
 }
 
 impl MatchingRepoImpl {
@@ -67,7 +86,7 @@ impl MatchingRepository for MatchingRepoImpl {
     async fn delete_matching_queue(
         &self,
         user_id: i64,
-        queue_id: i32,
+        queue_id: i64,
     ) -> Result<(), Arc<CustomError>> {
         delete_queue(&self.pool, user_id, queue_id).await
     }
@@ -97,5 +116,25 @@ impl MatchingRepository for MatchingRepoImpl {
         matching_id: i32,
     ) -> Result<Matching, Arc<CustomError>> {
         get_matching(&self.pool, user_id, matching_id).await
+    }
+
+    async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>> {
+        save_groups(&self.pool, groups).await
+    }
+
+    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
+        delete_group(&self.pool, user_id, matching_id).await
+    }
+
+    async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
+        update_group(&self.pool, user_id, matching_id).await
+    }
+
+    async fn get_group_members(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+    ) -> Result<Vec<MatchingGroup>, Arc<CustomError>> {
+        get_group_members(&self.pool, user_id, matching_id).await
     }
 }

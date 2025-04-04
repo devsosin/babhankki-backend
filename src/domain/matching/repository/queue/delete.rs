@@ -7,7 +7,7 @@ use crate::global::{constants::DeleteResult, errors::CustomError};
 pub async fn delete_queue(
     pool: &PgPool,
     user_id: i64,
-    queue_id: i32,
+    queue_id: i64,
 ) -> Result<(), Arc<CustomError>> {
     let result = sqlx::query_as::<_, DeleteResult>(
         r"
@@ -23,12 +23,12 @@ pub async fn delete_queue(
         ),
         DeleteMatchingQueue AS (
             DELETE FROM tb_matching_queue
-            WHERE id = $1
+            WHERE id = $2
                 AND EXISTS (SELECT id FROM AuthorityCheck) = true
             RETURNING id
         ),
         SELECT 
-            EXISTS (SELECT 1 FROM BookExists) AS is_exist,
+            EXISTS (SELECT 1 FROM QueueExists) AS is_exist,
             EXISTS (SELECT 1 FROM AuthorityCheck) AS is_authorized,
             (SELECT COUNT(*) FROM DeleteMatchingQueue) AS delete_count
         ",
@@ -45,7 +45,7 @@ pub async fn delete_queue(
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
             _ => CustomError::Unexpected(e.into()),
         };
-        Box::new(err)
+        Arc::new(err)
     })?;
 
     if !result.get_exist() {

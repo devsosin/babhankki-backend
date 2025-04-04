@@ -78,7 +78,7 @@ impl Matching {
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct MatchingGroup {
-    id: Option<i32>,
+    id: Option<i64>,
     user_id: i64,
     matching_id: i32,
     participated_at: Option<NaiveDateTime>,
@@ -105,7 +105,7 @@ impl MatchingGroup {
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct MatchingQueue {
-    id: Option<i32>,
+    id: Option<i64>,
     user_id: i64,
     target_dt: NaiveDate,
 }
