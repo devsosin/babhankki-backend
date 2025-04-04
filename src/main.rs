@@ -32,6 +32,7 @@ pub mod domain {
     pub mod content;
     pub mod image;
     pub mod lucky;
+    pub mod matching;
     pub mod notification;
     pub mod profile;
     pub mod push;
@@ -55,7 +56,7 @@ use middleware::auth::verify;
 use crate::domain::{
     auth::route::get_router as auth_router, banner::route::get_router as banner_router,
     content::route::get_router as content_router, image::route::get_router as image_router,
-    lucky::route::get_router as lucky_router,
+    lucky::route::get_router as lucky_router, matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     profile::route::get_router as profile_router,
     restaurant::route::get_router as restaurant_router,
@@ -99,6 +100,7 @@ async fn main() {
     let content_router = content_router(&pool);
     let notification_router = notification_router(&pool);
     let profile_router = profile_router(&pool);
+    let matching_router = matching_router(&pool);
 
     // public router
     let public_router = Router::new().nest("/auth", auth_router);
@@ -112,6 +114,7 @@ async fn main() {
         .nest("/content", content_router)
         .nest("/notification", notification_router)
         .nest("/profile", profile_router)
+        .nest("/matching", matching_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))
         .layer(Extension(shared_token_manager));
 
