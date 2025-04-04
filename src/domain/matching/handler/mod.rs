@@ -4,6 +4,8 @@ use axum::{
     Extension, Router,
     routing::{delete, get, post, put},
 };
+use create::create_matching;
+use read::{read_matching, read_matchings};
 use sqlx::PgPool;
 
 mod queue {
@@ -11,6 +13,9 @@ mod queue {
     pub mod delete;
     pub mod read;
 }
+
+mod create;
+mod read;
 
 use queue::{create::create_queue, delete::delete_queue, read::read_queues};
 
@@ -34,7 +39,22 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
             delete(delete_queue::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         );
 
+    let matching_router = Router::new()
+        .route(
+            "/",
+            post(create_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/",
+            get(read_matchings::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/{matching_id}",
+            get(read_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        );
+
     Router::new()
+        .merge(matching_router)
         .nest("/queue", queue_router)
         .layer(Extension(Arc::new(usecase)))
 }

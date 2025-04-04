@@ -4,7 +4,7 @@ use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResp
 use serde_json::json;
 
 use crate::{
-    domain::matching::{dto::request::QueueSearchParam, usecase::MatchingUsecase},
+    domain::matching::{dto::queue::request::QueueSearchParam, usecase::MatchingUsecase},
     global::errors::CustomError,
     middleware::auth::AuthInfo,
 };

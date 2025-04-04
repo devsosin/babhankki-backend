@@ -1,20 +1,26 @@
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
-use crate::domain::matching::entity::MatchingQueue;
+use crate::domain::matching::entity::Matching;
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
-pub struct NewMatchingQueue {
+pub struct NewMatching {
+    title: String,
+    restaurant_id: i32,
     target_dt: NaiveDate,
 }
 
-impl NewMatchingQueue {
-    pub fn new(target_dt: NaiveDate) -> Self {
-        Self { target_dt }
+impl NewMatching {
+    pub fn new(title: String, restaurant_id: i32, target_dt: NaiveDate) -> Self {
+        Self {
+            title,
+            target_dt,
+            restaurant_id,
+        }
     }
 
-    pub fn to_entity(&self, user_id: i64) -> MatchingQueue {
-        MatchingQueue::new(user_id, self.target_dt)
+    pub fn to_entity(&self) -> Matching {
+        Matching::new(self.title.to_string(), self.restaurant_id, self.target_dt)
     }
 
     pub fn get_target_dt(&self) -> &NaiveDate {
@@ -23,16 +29,16 @@ impl NewMatchingQueue {
 }
 
 #[derive(Debug, Deserialize, PartialEq, Clone)]
-pub struct QueueSearchParam {
-    target_dt: NaiveDate,
+pub struct MatchingSearchParam {
+    month: i32,
 }
 
-impl QueueSearchParam {
-    pub fn new(target_dt: NaiveDate) -> Self {
-        Self { target_dt }
+impl MatchingSearchParam {
+    pub fn new(month: i32) -> Self {
+        Self { month }
     }
 
-    pub fn get_target_dt(&self) -> &NaiveDate {
-        &self.target_dt
+    pub fn get_month(&self) -> i32 {
+        self.month
     }
 }

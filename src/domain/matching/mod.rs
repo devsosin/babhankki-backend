@@ -1,5 +1,8 @@
 mod entity;
 mod dto {
+    pub mod queue {
+        pub mod request;
+    }
     pub(super) mod request;
     pub(super) mod response;
 }

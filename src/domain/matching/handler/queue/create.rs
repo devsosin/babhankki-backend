@@ -5,7 +5,7 @@ use hyper::StatusCode;
 use serde_json::json;
 
 use crate::{
-    domain::matching::{dto::request::NewMatchingQueue, usecase::MatchingUsecase},
+    domain::matching::{dto::queue::request::NewMatchingQueue, usecase::MatchingUsecase},
     middleware::auth::AuthInfo,
 };
 
@@ -22,7 +22,7 @@ where
             tracing::info!("Created: {}", id);
             (
                 StatusCode::CREATED,
-                Json(json!({"message": "신규 대기열 생성 완료", "matching_id": id})),
+                Json(json!({"message": "신규 대기열 생성 완료", "queue_id": id})),
             )
                 .into_response()
         }
