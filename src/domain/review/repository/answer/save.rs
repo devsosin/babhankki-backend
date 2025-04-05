@@ -6,7 +6,7 @@ use crate::{domain::review::entity::ReviewAnswer, global::errors::CustomError};
 
 pub async fn save_answers(
     transaction: &mut Transaction<'_, Postgres>,
-    review_id: i32,
+    review_id: i64,
     answers: Vec<ReviewAnswer>,
 ) -> Result<Vec<i64>, Arc<CustomError>> {
     let mut param_vec: Vec<String> = Vec::new();

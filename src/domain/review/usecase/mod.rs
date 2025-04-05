@@ -40,7 +40,7 @@ pub trait ReviewUsecase: Send + Sync {
         user_id: i64,
         matching_id: i32,
         new_review: &NewReview,
-    ) -> Result<i32, Arc<CustomError>>;
+    ) -> Result<i64, Arc<CustomError>>;
     async fn read_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>>;
 }
 
@@ -74,7 +74,7 @@ where
         user_id: i64,
         matching_id: i32,
         new_review: &NewReview,
-    ) -> Result<i32, Arc<CustomError>> {
+    ) -> Result<i64, Arc<CustomError>> {
         self.repository
             .save_review(
                 new_review.to_review_entity(user_id, matching_id),

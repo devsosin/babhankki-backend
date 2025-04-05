@@ -43,22 +43,8 @@ pub trait ReviewRepository: Send + Sync {
         &self,
         review: Review,
         answers: Vec<ReviewAnswer>,
-    ) -> Result<i32, Arc<CustomError>>;
+    ) -> Result<i64, Arc<CustomError>>;
     async fn get_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>>;
-
-    // async fn get_matching(
-    //     &self,
-    //     user_id: i64,
-    //     matching_id: i32,
-    // ) -> Result<Matching, Arc<CustomError>>;
-
-    // async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
-    // async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
-    // async fn get_group_members(
-    //     &self,
-    //     user_id: i64,
-    //     matching_id: i32,
-    // ) -> Result<Vec<MatchingGroup>, Arc<CustomError>>;
 }
 
 impl ReviewRepoImpl {
@@ -91,7 +77,7 @@ impl ReviewRepository for ReviewRepoImpl {
         &self,
         review: Review,
         answers: Vec<ReviewAnswer>,
-    ) -> Result<i32, Arc<CustomError>> {
+    ) -> Result<i64, Arc<CustomError>> {
         let mut transaction = match self.pool.begin().await {
             Ok(tr) => tr,
             Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),

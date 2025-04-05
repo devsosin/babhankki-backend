@@ -7,7 +7,7 @@ use crate::{domain::review::entity::Review, global::errors::CustomError};
 pub async fn save_review(
     transaction: &mut Transaction<'_, Postgres>,
     review: Review,
-) -> Result<i32, Arc<CustomError>> {
+) -> Result<i64, Arc<CustomError>> {
     let query = sqlx::query(
         "INSERT INTO tb_review (user_id, prefer_id, feedback) 
             VALUES ($1, $2, $3)
@@ -19,12 +19,12 @@ pub async fn save_review(
     .bind(review.get_feedback());
 
     let result = transaction.fetch_one(query).await.map_err(|e| {
-        let err_msg = format!("Error(SaveMatchingQueue): {:?}", &e);
+        let err_msg = format!("Error(SaveReview): {:?}", &e);
         tracing::error!("{}", err_msg);
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::Duplicated("MatchingQueue".to_string()),
+            sqlx::Error::RowNotFound => CustomError::Duplicated("Review".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
         Arc::new(err)
