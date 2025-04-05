@@ -32,11 +32,8 @@ pub async fn delete_banner(pool: &PgPool, banner_id: i32) -> Result<(), Arc<Cust
         Box::new(err)
     })?;
 
-    // admin 권한 체크는 middleware에서
     if !result.get_exist() {
         return Err(Arc::new(CustomError::NotFound("Banner".to_string())));
-    } else if !result.get_authorized() {
-        return Err(Arc::new(CustomError::Unauthorized("NotAdmin".to_string())));
     }
 
     Ok(())
