@@ -29,6 +29,7 @@ pub mod middleware;
 pub mod domain {
     pub mod auth;
     pub mod banner;
+    pub mod chat;
     pub mod content;
     pub mod image;
     pub mod lucky;
@@ -57,8 +58,9 @@ use middleware::auth::verify;
 
 use crate::domain::{
     auth::route::get_router as auth_router, banner::route::get_router as banner_router,
-    content::route::get_router as content_router, image::route::get_router as image_router,
-    lucky::route::get_router as lucky_router, matching::route::get_router as matching_router,
+    chat::route::get_router as chat_router, content::route::get_router as content_router,
+    image::route::get_router as image_router, lucky::route::get_router as lucky_router,
+    matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     personal::route::get_router as personal_router, profile::route::get_router as profile_router,
     restaurant::route::get_router as restaurant_router, review::route::get_router as review_router,
@@ -105,6 +107,7 @@ async fn main() {
     let personal_router = personal_router(&pool);
     let matching_router = matching_router(&pool);
     let review_router = review_router(&pool);
+    let chat_router = chat_router(&pool);
 
     // public router
     let public_router = Router::new().nest("/auth", auth_router);
@@ -121,6 +124,7 @@ async fn main() {
         .nest("/matching", matching_router)
         .nest("/review", review_router)
         .nest("/personal", personal_router)
+        .nest("/chat", chat_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))
         .layer(Extension(shared_token_manager));
 
