@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 pub struct ChatRoom {
     id: Option<i32>,
     matching_id: i32,
-    ended_at: Option<NaiveDateTime>,
+    created_at: Option<NaiveDateTime>,
 }
 
 impl ChatRoom {
@@ -13,7 +13,7 @@ impl ChatRoom {
         Self {
             id: None,
             matching_id,
-            ended_at: None,
+            created_at: None,
         }
     }
 

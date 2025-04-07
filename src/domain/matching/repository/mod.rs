@@ -1,10 +1,13 @@
 use chrono::NaiveDate;
 use get_by_id::get_matching;
 use get_list::get_matchings;
+use get_near::get_near_matching;
 use group::{
     delete::delete_group, get_list::get_group_members, save::save_groups, update::update_group,
 };
-use queue::{delete::delete_queue, get_list::get_queues, save::save_queue};
+use queue::{
+    delete::delete_queue, get_list::get_queues, get_near::get_near_queue, save::save_queue,
+};
 use save::save_matching;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -16,6 +19,7 @@ use super::entity::{Matching, MatchingGroup, MatchingQueue};
 mod queue {
     pub mod delete;
     pub mod get_list;
+    pub mod get_near;
     pub mod save;
 }
 
@@ -28,6 +32,7 @@ mod group {
 
 mod get_by_id;
 mod get_list;
+mod get_near;
 mod save;
 
 pub struct MatchingRepoImpl {
@@ -49,6 +54,7 @@ pub trait MatchingRepository: Send + Sync {
         &self,
         target_dt: NaiveDate,
     ) -> Result<Vec<MatchingQueue>, Arc<CustomError>>;
+    async fn get_near_queue(&self, user_id: i64) -> Result<MatchingQueue, Arc<CustomError>>;
 
     async fn save_matching(&self, matching: Matching) -> Result<i32, Arc<CustomError>>;
     async fn get_matchings(
@@ -61,6 +67,7 @@ pub trait MatchingRepository: Send + Sync {
         user_id: i64,
         matching_id: i32,
     ) -> Result<Matching, Arc<CustomError>>;
+    async fn get_near_matching(&self, user_id: i64) -> Result<Matching, Arc<CustomError>>;
 
     async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
@@ -136,5 +143,13 @@ impl MatchingRepository for MatchingRepoImpl {
         matching_id: i32,
     ) -> Result<Vec<MatchingGroup>, Arc<CustomError>> {
         get_group_members(&self.pool, user_id, matching_id).await
+    }
+
+    async fn get_near_queue(&self, user_id: i64) -> Result<MatchingQueue, Arc<CustomError>> {
+        get_near_queue(&self.pool, user_id).await
+    }
+
+    async fn get_near_matching(&self, user_id: i64) -> Result<Matching, Arc<CustomError>> {
+        get_near_matching(&self.pool, user_id).await
     }
 }

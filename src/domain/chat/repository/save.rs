@@ -4,7 +4,7 @@ use sqlx::{PgPool, Row};
 
 use crate::global::errors::CustomError;
 
-pub async fn save_chatrooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomError>> {
+pub async fn save_chatrooms(pool: &PgPool) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
         "INSERT INTO tb_chatroom (matching_id)
             SELECT m.id
@@ -22,7 +22,8 @@ pub async fn save_chatrooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomError>>
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::Duplicated("ChatRoom".to_string()),
+            // 생성할 매칭이 없음
+            sqlx::Error::RowNotFound => CustomError::ValidationError("NoMatching".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
         Arc::new(err)

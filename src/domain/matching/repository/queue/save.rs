@@ -8,6 +8,7 @@ pub async fn save_queue(pool: &PgPool, queue: MatchingQueue) -> Result<i32, Arc<
     let result = sqlx::query(
         "INSERT INTO tb_matching_queue (user_id, target_dt) 
             VALUES ($1, $2)
+            ON CONFLICT (user_id, target_dt) DO NOTHING
             RETURNING id;
     ",
     )

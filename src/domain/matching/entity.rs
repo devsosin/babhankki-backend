@@ -16,11 +16,10 @@ pub struct Matching {
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub enum MatchingStatus {
-    WAIT,       // 식당 공개 전
-    PREOPEN,    // 식당 공개 (당일)
-    OPEN,       // 사전 채팅방 생성
-    INPROGRESS, // 진행 중
-    FINISH,     // 종료
+    WAIT,    // 식당 공개 전
+    PREOPEN, // 식당 공개 (당일)
+    OPEN,    // 사전 채팅방 생성
+    FINISH,  // 종료
 }
 
 impl FromStr for MatchingStatus {
@@ -36,9 +35,6 @@ impl FromStr for MatchingStatus {
             }
             "open" => {
                 return Ok(MatchingStatus::OPEN);
-            }
-            "inprogress" => {
-                return Ok(MatchingStatus::INPROGRESS);
             }
             "finish" => {
                 return Ok(MatchingStatus::FINISH);
@@ -57,6 +53,10 @@ impl Matching {
             restaurant_id,
             target_dt,
         }
+    }
+
+    pub fn get_id(&self) -> i32 {
+        self.id.unwrap()
     }
 
     pub fn get_title(&self) -> &str {
@@ -117,6 +117,10 @@ impl MatchingQueue {
             user_id,
             target_dt,
         }
+    }
+
+    pub fn get_id(&self) -> Option<i64> {
+        self.id
     }
 
     pub fn get_user_id(&self) -> i64 {

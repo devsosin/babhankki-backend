@@ -22,17 +22,17 @@ where
     }
 
     match usecase.create_chatrooms().await {
-        Ok(ids) => {
-            let target_ids = ids
-                .iter()
-                .map(|i| i.to_string())
-                .collect::<Vec<String>>()
-                .join(", ");
+        Ok(id) => {
+            // let target_ids = ids
+            //     .iter()
+            //     .map(|i| i.to_string())
+            //     .collect::<Vec<String>>()
+            //     .join(", ");
 
-            tracing::info!("Created: {}", &target_ids);
+            tracing::info!("Created: {}", &id);
             (
                 StatusCode::CREATED,
-                Json(json!({"message": "신규 채팅방들 생성 완료", "chatroom_ids": target_ids})),
+                Json(json!({"message": "신규 채팅방들 생성 완료", "chatroom_ids": id})),
             )
                 .into_response()
         }

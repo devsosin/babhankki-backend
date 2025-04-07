@@ -21,7 +21,7 @@ pub struct ChatRepoImpl {
 // pagination struct
 
 pub trait ChatRepository: Send + Sync {
-    async fn save_chatrooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
+    async fn save_chatrooms(&self) -> Result<i32, Arc<CustomError>>;
 
     async fn save_chat_message(&self, message: ChatMessage) -> Result<i64, Arc<CustomError>>;
     async fn get_chat_messages(
@@ -42,7 +42,7 @@ impl ChatRepoImpl {
 }
 
 impl ChatRepository for ChatRepoImpl {
-    async fn save_chatrooms(&self) -> Result<Vec<i32>, Arc<CustomError>> {
+    async fn save_chatrooms(&self) -> Result<i32, Arc<CustomError>> {
         save_chatrooms(&self.pool).await
     }
 

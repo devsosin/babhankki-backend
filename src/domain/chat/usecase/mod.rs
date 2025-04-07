@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use chrono::NaiveDate;
-
 use crate::global::errors::CustomError;
 
 use super::{dto::message::request::NewMessage, entity::ChatMessage, repository::ChatRepository};
@@ -33,7 +31,7 @@ pub trait ChatUsecase: Send + Sync {
     async fn read_messages(&self, chatroom_id: i32) -> Result<Vec<ChatMessage>, Arc<CustomError>>;
     async fn delete_message(&self, user_id: i64, message_id: i64) -> Result<(), Arc<CustomError>>;
 
-    async fn create_chatrooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
+    async fn create_chatrooms(&self) -> Result<i32, Arc<CustomError>>;
 }
 
 impl<T> ChatUsecase for ChatUsecaseImpl<T>
@@ -61,7 +59,7 @@ where
             .await
     }
 
-    async fn create_chatrooms(&self) -> Result<Vec<i32>, Arc<CustomError>> {
+    async fn create_chatrooms(&self) -> Result<i32, Arc<CustomError>> {
         self.repository.save_chatrooms().await
     }
 }

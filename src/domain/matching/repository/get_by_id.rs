@@ -10,7 +10,7 @@ pub async fn get_matching(
     matching_id: i32,
 ) -> Result<Matching, Arc<CustomError>> {
     // 상세 조회 (식당, 리뷰)
-    let book = sqlx::query_as::<_, Matching>(
+    let matching = sqlx::query_as::<_, Matching>(
         "SELECT m.*
         FROM tb_matching m
         JOIN tb_matching_group g ON m.id = g.matching_id AND g.user_id = $1
@@ -33,5 +33,5 @@ pub async fn get_matching(
         Arc::new(err)
     })?;
 
-    Ok(book)
+    Ok(matching)
 }

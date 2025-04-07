@@ -11,7 +11,6 @@ pub async fn save_notification(
     let result = sqlx::query(
         "INSERT INTO tb_notification (user_id, noti_type, content, link, image_key) 
             VALUES ($1, $2, $3, $4, $5)
-            ON CONFLICT (file_key) DO NOTHING
             RETURNING id;
     ",
     )
