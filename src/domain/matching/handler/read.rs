@@ -10,6 +10,7 @@ use serde_json::json;
 
 use crate::{
     domain::matching::{dto::request::MatchingSearchParam, usecase::MatchingUsecase},
+    global::errors::CustomError,
     middleware::auth::AuthInfo,
 };
 
@@ -22,6 +23,10 @@ where
     T: MatchingUsecase,
 {
     let params = params.0;
+
+    if params.get_month() < 1 || params.get_month() > 12 {
+        return CustomError::ValidationError("month range".to_string()).into_response();
+    }
 
     match usecase
         .read_matchings(auth_info.get_user_id(), params.get_month())

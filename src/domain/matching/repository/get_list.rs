@@ -28,7 +28,7 @@ pub async fn get_matchings(
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::NotFound("Matchings".to_string()),
+            // sqlx::Error::RowNotFound => CustomError::NotFound("Matchings".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
 

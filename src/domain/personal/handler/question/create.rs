@@ -27,7 +27,7 @@ where
             tracing::info!("Created: {}", id);
             (
                 StatusCode::CREATED,
-                Json(json!({"message": "신규 성향 질문 생성 완료", "review_question_id": id})),
+                Json(json!({"message": "신규 성향 질문 생성 완료", "personal_question_id": id})),
             )
                 .into_response()
         }

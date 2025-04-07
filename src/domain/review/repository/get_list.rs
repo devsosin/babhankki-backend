@@ -10,12 +10,12 @@ pub async fn get_reviews(pool: &PgPool, user_id: i64) -> Result<Vec<Review>, Arc
         .fetch_all(pool)
         .await
         .map_err(|e| {
-            let err_msg = format!("Error(GetReviewQuestions): {:?}", &e);
+            let err_msg = format!("Error(GetReviews): {:?}", &e);
             tracing::error!("{}", err_msg);
 
             let err = match e {
                 sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-                sqlx::Error::RowNotFound => CustomError::NotFound("ReviewQuestions".to_string()),
+                sqlx::Error::RowNotFound => CustomError::NotFound("Reviews".to_string()),
                 _ => CustomError::Unexpected(e.into()),
             };
 

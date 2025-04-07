@@ -4,11 +4,11 @@ use crate::domain::personal::entity::{PersonalAnswer, PersonalitiesTest};
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct NewPersonalTest {
-    answers: Vec<NewPersonalwAnswer>,
+    answers: Vec<NewPersonalAnswer>,
 }
 
 impl NewPersonalTest {
-    pub fn new(answers: Vec<NewPersonalwAnswer>) -> Self {
+    pub fn new(answers: Vec<NewPersonalAnswer>) -> Self {
         Self { answers }
     }
 
@@ -22,12 +22,12 @@ impl NewPersonalTest {
 }
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
-pub struct NewPersonalwAnswer {
+pub struct NewPersonalAnswer {
     question_id: i32,
     answer: String,
 }
 
-impl NewPersonalwAnswer {
+impl NewPersonalAnswer {
     pub fn new(question_id: i32, answer: String) -> Self {
         Self {
             question_id,

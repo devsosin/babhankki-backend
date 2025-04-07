@@ -32,7 +32,7 @@ pub async fn delete_question(pool: &PgPool, question_id: i32) -> Result<(), Arc<
         Box::new(err)
     })?;
 
-    if !result.get_exist() {
+    if result.get_count() == 0 {
         return Err(Arc::new(CustomError::NotFound(
             "ReviewQuestion".to_string(),
         )));

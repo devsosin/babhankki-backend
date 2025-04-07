@@ -15,12 +15,12 @@ pub async fn get_test_by_user_id(
     .fetch_one(pool)
     .await
     .map_err(|e| {
-        let err_msg = format!("Error(GetReviewQuestions): {:?}", &e);
+        let err_msg = format!("Error(GetPerosnalTest): {:?}", &e);
         tracing::error!("{}", err_msg);
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::NotFound("ReviewQuestions".to_string()),
+            sqlx::Error::RowNotFound => CustomError::NotFound("PerosnalTest".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
 
