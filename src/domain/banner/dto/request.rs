@@ -20,3 +20,14 @@ impl NewBanner {
         &self.file_key
     }
 }
+
+#[derive(Debug, Deserialize, PartialEq, Clone)]
+pub struct SearchParam {
+    is_active: Option<bool>,
+}
+
+impl SearchParam {
+    pub fn get_is_active(&self) -> Option<bool> {
+        self.is_active
+    }
+}

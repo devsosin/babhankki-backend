@@ -2,25 +2,24 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{domain::matching::entity::MatchingGroup, global::errors::CustomError};
+use crate::{domain::matching::repository::entity::GroupResult, global::errors::CustomError};
 
 pub async fn get_group_members(
     pool: &PgPool,
     user_id: i64,
     matching_id: i32,
-) -> Result<Vec<MatchingGroup>, Arc<CustomError>> {
-    // user_entity
-    let rows = sqlx::query_as::<_, MatchingGroup>(
+) -> Result<Vec<GroupResult>, Arc<CustomError>> {
+    let rows = sqlx::query_as::<_, GroupResult>(
         r#"
             WITH AuthorityCheck AS (
                 SELECT id
                 FROM tb_matching_group
                 WHERE user_id = $1 AND matching_id=$2
             )
-            SELECT u.id, u.nickname
+            SELECT u.id AS user_id, u.nickname AS nickname, u.image_key AS image_key
             FROM tb_matching_group g
-            JOIN tb_user u ON g.user_id = u.id
-            WHERE matching_id=$2
+                JOIN tb_user u ON g.user_id = u.id
+            WHERE g.matching_id=$2
                 AND EXISTS (SELECT id FROM AuthorityCheck) = true
             "#,
     )
@@ -34,7 +33,8 @@ pub async fn get_group_members(
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::NotFound("GroupMembers".to_string()),
+            // 없을경우 권한에러로 퉁침
+            sqlx::Error::RowNotFound => CustomError::Unauthorized("GroupMember".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
 

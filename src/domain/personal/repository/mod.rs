@@ -35,7 +35,10 @@ pub struct PersonalRepoImpl {
 pub trait PersonalRepository: Send + Sync {
     async fn save_test_question(&self, question: PersonalQuestion)
     -> Result<i32, Arc<CustomError>>;
-    async fn get_test_questions(&self) -> Result<Vec<PersonalQuestion>, Arc<CustomError>>;
+    async fn get_test_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<PersonalQuestion>, Arc<CustomError>>;
     async fn update_test_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
     async fn delete_test_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -65,8 +68,11 @@ impl PersonalRepository for PersonalRepoImpl {
         delete_question(&self.pool, question_id).await
     }
 
-    async fn get_test_questions(&self) -> Result<Vec<PersonalQuestion>, Arc<CustomError>> {
-        get_questions(&self.pool).await
+    async fn get_test_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<PersonalQuestion>, Arc<CustomError>> {
+        get_questions(&self.pool, is_active).await
     }
 
     async fn update_test_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {

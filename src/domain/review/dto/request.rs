@@ -54,3 +54,34 @@ impl NewReviewAnswer {
         ReviewAnswer::new(self.question_id, self.answer.to_string())
     }
 }
+
+#[derive(Debug, Deserialize, PartialEq, Clone)]
+pub struct SearchParam {
+    page: Option<i32>,
+    size: Option<i32>,
+}
+
+impl SearchParam {
+    pub fn is_valid(&self) -> bool {
+        if let Some(size) = self.size {
+            return 0 < size && size < 100;
+        }
+
+        true
+    }
+
+    pub fn get_page(&self) -> i32 {
+        if let Some(page) = self.page {
+            return page;
+        }
+
+        1
+    }
+    pub fn get_size(&self) -> i32 {
+        if let Some(size) = self.size {
+            return size;
+        }
+
+        20
+    }
+}

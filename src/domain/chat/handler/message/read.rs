@@ -13,7 +13,10 @@ pub async fn read_messages<T>(
 where
     T: ChatUsecase,
 {
-    match usecase.read_messages(chatroom_id).await {
+    match usecase
+        .read_messages(auth_info.get_user_id(), chatroom_id)
+        .await
+    {
         Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }

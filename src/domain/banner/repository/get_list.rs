@@ -4,8 +4,16 @@ use sqlx::PgPool;
 
 use crate::{domain::banner::entity::Banner, global::errors::CustomError};
 
-pub async fn get_banners(pool: &PgPool) -> Result<Vec<Banner>, Arc<CustomError>> {
-    let rows = sqlx::query_as::<_, Banner>("SELECT * FROM tb_banner")
+pub async fn get_banners(
+    pool: &PgPool,
+    is_active: &Option<bool>,
+) -> Result<Vec<Banner>, Arc<CustomError>> {
+    let mut query = "SELECT * FROM tb_banner".to_string();
+    match is_active {
+        Some(active) => query.push_str(format!(" WHERE is_active = {}", active).as_str()),
+        None => {}
+    }
+    let rows = sqlx::query_as::<_, Banner>(&query)
         .fetch_all(pool)
         .await
         .map_err(|e| {

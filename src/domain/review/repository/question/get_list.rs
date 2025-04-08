@@ -4,8 +4,16 @@ use sqlx::PgPool;
 
 use crate::{domain::review::entity::ReviewQuestion, global::errors::CustomError};
 
-pub async fn get_questions(pool: &PgPool) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
-    let rows = sqlx::query_as::<_, ReviewQuestion>("SELECT * FROM tb_review_question")
+pub async fn get_questions(
+    pool: &PgPool,
+    is_active: &Option<bool>,
+) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
+    let mut query = "SELECT * FROM tb_review_question".to_string();
+    match is_active {
+        Some(active) => query.push_str(format!(" WHERE is_active = {}", active).as_str()),
+        None => {}
+    }
+    let rows = sqlx::query_as::<_, ReviewQuestion>(&query)
         .fetch_all(pool)
         .await
         .map_err(|e| {

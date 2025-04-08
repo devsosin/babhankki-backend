@@ -53,3 +53,16 @@ where
         Err(err) => err.as_ref().into_response(),
     }
 }
+
+pub async fn read_near_matching<T>(
+    Extension(usecase): Extension<Arc<T>>,
+    Extension(auth_info): Extension<AuthInfo>,
+) -> impl IntoResponse
+where
+    T: MatchingUsecase,
+{
+    match usecase.get_nearby_matching(auth_info.get_user_id()).await {
+        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Err(err) => err.as_ref().into_response(),
+    }
+}

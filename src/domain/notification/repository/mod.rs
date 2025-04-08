@@ -21,7 +21,12 @@ pub struct NotificationRepoImpl {
 
 pub trait NotificationRepository: Send + Sync {
     async fn save_notification(&self, notification: Notification) -> Result<i64, Arc<CustomError>>;
-    async fn get_notifications(&self, user_id: i64) -> Result<Vec<Notification>, Arc<CustomError>>;
+    async fn get_notifications(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Notification>, Arc<CustomError>>;
     async fn update_notification(
         &self,
         user_id: i64,
@@ -40,8 +45,13 @@ impl NotificationRepository for NotificationRepoImpl {
         save_notification(&self.pool, notification).await
     }
 
-    async fn get_notifications(&self, user_id: i64) -> Result<Vec<Notification>, Arc<CustomError>> {
-        get_notifications(&self.pool, user_id).await
+    async fn get_notifications(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Notification>, Arc<CustomError>> {
+        get_notifications(&self.pool, user_id, page, size).await
     }
 
     async fn update_notification(

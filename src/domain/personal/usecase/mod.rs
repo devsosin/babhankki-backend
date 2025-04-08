@@ -31,7 +31,10 @@ pub trait PersonalUsecase: Send + Sync {
         new_question: &NewPersonalQuestion,
     ) -> Result<i32, Arc<CustomError>>;
 
-    async fn read_questions(&self) -> Result<Vec<PersonalQuestion>, Arc<CustomError>>;
+    async fn read_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<PersonalQuestion>, Arc<CustomError>>;
     async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -56,8 +59,11 @@ where
             .await
     }
 
-    async fn read_questions(&self) -> Result<Vec<PersonalQuestion>, Arc<CustomError>> {
-        self.repository.get_test_questions().await
+    async fn read_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<PersonalQuestion>, Arc<CustomError>> {
+        self.repository.get_test_questions(is_active).await
     }
 
     async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {

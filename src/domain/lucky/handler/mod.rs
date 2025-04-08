@@ -4,10 +4,11 @@ use axum::{
     Extension, Router,
     routing::{delete, get, post, put},
 };
-use create::create_lucky;
-use delete::delete_lucky;
-use read::read_luckys;
 use sqlx::PgPool;
+
+use create::{allocate_lucky, create_lucky};
+use delete::delete_lucky;
+use read::{get_today_lucky, read_luckys};
 use update::update_lucky;
 
 mod create;
@@ -31,6 +32,14 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         .route(
             "/{lucky_id}",
             put(update_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>),
+        )
+        .route(
+            "/allocate",
+            post(allocate_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>),
+        )
+        .route(
+            "/today",
+            get(get_today_lucky::<LuckyUsecaseImpl<LuckyRepoImpl>>),
         )
         .layer(Extension(Arc::new(usecase)))
 }

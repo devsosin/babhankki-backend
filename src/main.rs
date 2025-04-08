@@ -47,6 +47,7 @@ pub mod global {
     pub mod api;
     pub mod constants;
     pub mod errors;
+    pub mod response;
     pub mod utils;
 }
 
@@ -129,7 +130,7 @@ async fn main() {
         .layer(Extension(shared_token_manager));
 
     let cors = CorsLayer::new()
-        .allow_origin(AllowOrigin::exact("http://localhost".parse().unwrap())) // Replace with your frontend origin
+        .allow_origin(AllowOrigin::exact("http://localhost:3000".parse().unwrap())) // Replace with your frontend origin
         .allow_methods([
             Method::GET,
             Method::POST,

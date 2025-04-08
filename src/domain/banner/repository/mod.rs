@@ -23,7 +23,7 @@ pub struct BannerRepoImpl {
 
 pub trait BannerRepository: Send + Sync {
     async fn save_banner(&self, banner: Banner) -> Result<i32, Arc<CustomError>>;
-    async fn get_banners(&self) -> Result<Vec<Banner>, Arc<CustomError>>;
+    async fn get_banners(&self, is_active: &Option<bool>) -> Result<Vec<Banner>, Arc<CustomError>>;
     async fn delete_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>>;
 }
@@ -39,8 +39,8 @@ impl BannerRepository for BannerRepoImpl {
         save_banner(&self.pool, banner).await
     }
 
-    async fn get_banners(&self) -> Result<Vec<Banner>, Arc<CustomError>> {
-        get_banners(&self.pool).await
+    async fn get_banners(&self, is_active: &Option<bool>) -> Result<Vec<Banner>, Arc<CustomError>> {
+        get_banners(&self.pool, is_active).await
     }
 
     async fn delete_banner(&self, banner_id: i32) -> Result<(), Arc<CustomError>> {

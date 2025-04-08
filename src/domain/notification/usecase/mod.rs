@@ -32,8 +32,12 @@ pub trait NotificationUsecase: Send + Sync {
         user_id: i64,
         new_notification: &NewNotification,
     ) -> Result<i64, Arc<CustomError>>;
-    async fn read_notifications(&self, user_id: i64)
-    -> Result<Vec<Notification>, Arc<CustomError>>;
+    async fn read_notifications(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Notification>, Arc<CustomError>>;
     async fn update_notification(
         &self,
         user_id: i64,
@@ -72,8 +76,10 @@ where
     async fn read_notifications(
         &self,
         user_id: i64,
+        page: i32,
+        size: i32,
     ) -> Result<Vec<Notification>, Arc<CustomError>> {
-        self.repository.get_notifications(user_id).await
+        self.repository.get_notifications(user_id, page, size).await
     }
 
     async fn update_notification(

@@ -31,7 +31,10 @@ pub trait ReviewUsecase: Send + Sync {
         new_question: &NewReviewQuestion,
     ) -> Result<i32, Arc<CustomError>>;
 
-    async fn read_questions(&self) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
+    async fn read_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
     async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -41,7 +44,12 @@ pub trait ReviewUsecase: Send + Sync {
         matching_id: i32,
         new_review: &NewReview,
     ) -> Result<i64, Arc<CustomError>>;
-    async fn read_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>>;
+    async fn read_reviews(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Review>, Arc<CustomError>>;
 }
 
 impl<T> ReviewUsecase for ReviewUsecaseImpl<T>
@@ -57,8 +65,11 @@ where
             .await
     }
 
-    async fn read_questions(&self) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
-        self.repository.get_review_questions().await
+    async fn read_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
+        self.repository.get_review_questions(is_active).await
     }
 
     async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
@@ -83,7 +94,12 @@ where
             .await
     }
 
-    async fn read_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>> {
-        self.repository.get_reviews(user_id).await
+    async fn read_reviews(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Review>, Arc<CustomError>> {
+        self.repository.get_reviews(user_id, page, size).await
     }
 }

@@ -35,7 +35,10 @@ pub struct ReviewRepoImpl {
 pub trait ReviewRepository: Send + Sync {
     async fn save_review_question(&self, question: ReviewQuestion)
     -> Result<i32, Arc<CustomError>>;
-    async fn get_review_questions(&self) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
+    async fn get_review_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
     async fn update_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
     async fn delete_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -44,7 +47,12 @@ pub trait ReviewRepository: Send + Sync {
         review: Review,
         answers: Vec<ReviewAnswer>,
     ) -> Result<i64, Arc<CustomError>>;
-    async fn get_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>>;
+    async fn get_reviews(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Review>, Arc<CustomError>>;
 }
 
 impl ReviewRepoImpl {
@@ -65,8 +73,11 @@ impl ReviewRepository for ReviewRepoImpl {
         delete_question(&self.pool, question_id).await
     }
 
-    async fn get_review_questions(&self) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
-        get_questions(&self.pool).await
+    async fn get_review_questions(
+        &self,
+        is_active: &Option<bool>,
+    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
+        get_questions(&self.pool, is_active).await
     }
 
     async fn update_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
@@ -87,7 +98,12 @@ impl ReviewRepository for ReviewRepoImpl {
         return Ok(review_id);
     }
 
-    async fn get_reviews(&self, user_id: i64) -> Result<Vec<Review>, Arc<CustomError>> {
-        get_reviews(&self.pool, user_id).await
+    async fn get_reviews(
+        &self,
+        user_id: i64,
+        page: i32,
+        size: i32,
+    ) -> Result<Vec<Review>, Arc<CustomError>> {
+        get_reviews(&self.pool, user_id, page, size).await
     }
 }

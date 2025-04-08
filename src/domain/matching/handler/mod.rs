@@ -8,7 +8,7 @@ use create::create_matching;
 use group::{
     create::create_groups, delete::delete_group, read::read_group_members, update::update_group,
 };
-use read::{read_matching, read_matchings};
+use read::{read_matching, read_matchings, read_near_matching};
 use sqlx::PgPool;
 
 mod queue {
@@ -61,6 +61,10 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         .route(
             "/{matching_id}",
             get(read_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/near",
+            get(read_near_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         );
 
     let group_router = Router::new()

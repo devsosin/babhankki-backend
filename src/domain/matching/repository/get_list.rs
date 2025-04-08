@@ -9,7 +9,6 @@ pub async fn get_matchings(
     user_id: i64,
     month: i32,
 ) -> Result<Vec<Matching>, Arc<CustomError>> {
-    // 매칭 대기중인것도 가져와야함..?
     let rows = sqlx::query_as::<_, Matching>(
         r#"
         SELECT * 
