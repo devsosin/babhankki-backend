@@ -44,6 +44,7 @@ pub struct MatchingDetail {
     target_dt: Option<NaiveDate>,
     restaurant: Option<Restaurant>,
     chatroom: Option<ChatRoom>,
+    review: Option<MatchingReview>,
 }
 
 impl MatchingDetail {
@@ -54,6 +55,7 @@ impl MatchingDetail {
             target_dt: None,
             restaurant: None,
             chatroom: None,
+            review: None,
         }
     }
     pub fn from_queue(queue: MatchingQueue) -> Self {
@@ -63,6 +65,7 @@ impl MatchingDetail {
             target_dt: Some(*queue.get_target_dt()),
             restaurant: None,
             chatroom: None,
+            review: None,
         }
     }
 
@@ -72,14 +75,16 @@ impl MatchingDetail {
         target_dt: NaiveDate,
         restaurant: Option<Restaurant>,
         chatroom: Option<ChatRoom>,
+        review: Option<MatchingReview>,
     ) -> Self {
         // 식당 정보 확인
         Self {
             id: Some(id as i64),
             status: MatchingStatus::from_str(status).unwrap(),
             target_dt: Some(target_dt),
-            restaurant: restaurant,
-            chatroom: chatroom,
+            restaurant,
+            chatroom,
+            review,
         }
     }
 }
@@ -165,5 +170,32 @@ pub struct ChatRoom {
 impl ChatRoom {
     pub fn new(id: i32, created_at: NaiveDateTime) -> Self {
         Self { id, created_at }
+    }
+}
+
+#[derive(Debug, Serialize, PartialEq, Clone)]
+pub struct MatchingReview {
+    id: i32,
+    prefer_nickname: String,
+    prefer_image_key: String,
+    feedback: String,
+    created_at: NaiveDateTime,
+}
+
+impl MatchingReview {
+    pub fn new(
+        id: i32,
+        prefer_nickname: String,
+        prefer_image_key: String,
+        feedback: String,
+        created_at: NaiveDateTime,
+    ) -> Self {
+        Self {
+            id,
+            prefer_nickname,
+            prefer_image_key,
+            feedback,
+            created_at,
+        }
     }
 }

@@ -32,7 +32,7 @@ impl QueueSearchParam {
         Self { target_dt }
     }
 
-    pub fn get_target_dt(&self) -> &NaiveDate {
-        &self.target_dt
+    pub fn get_target_dt(&self) -> NaiveDate {
+        self.target_dt
     }
 }

@@ -1,5 +1,5 @@
 use chrono::NaiveDate;
-use entity::{GroupResult, MatchingResult};
+use entity::{GroupResult, MatchingDetailResult, NearMatchingResult, QueueMemberResult};
 use get_by_id::get_matching;
 use get_list::get_matchings;
 use get_near::get_near_matching;
@@ -57,7 +57,7 @@ pub trait MatchingRepository: Send + Sync {
     async fn get_matching_queues(
         &self,
         target_dt: NaiveDate,
-    ) -> Result<Vec<MatchingQueue>, Arc<CustomError>>;
+    ) -> Result<Vec<QueueMemberResult>, Arc<CustomError>>;
     async fn get_near_queue(&self, user_id: i64) -> Result<MatchingQueue, Arc<CustomError>>;
     async fn get_queues(
         &self,
@@ -75,8 +75,9 @@ pub trait MatchingRepository: Send + Sync {
         &self,
         user_id: i64,
         matching_id: i32,
-    ) -> Result<MatchingResult, Arc<CustomError>>;
-    async fn get_near_matching(&self, user_id: i64) -> Result<MatchingResult, Arc<CustomError>>;
+    ) -> Result<MatchingDetailResult, Arc<CustomError>>;
+    async fn get_near_matching(&self, user_id: i64)
+    -> Result<NearMatchingResult, Arc<CustomError>>;
 
     async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
@@ -110,7 +111,7 @@ impl MatchingRepository for MatchingRepoImpl {
     async fn get_matching_queues(
         &self,
         target_dt: NaiveDate,
-    ) -> Result<Vec<MatchingQueue>, Arc<CustomError>> {
+    ) -> Result<Vec<QueueMemberResult>, Arc<CustomError>> {
         get_queues(&self.pool, target_dt).await
     }
 
@@ -130,7 +131,7 @@ impl MatchingRepository for MatchingRepoImpl {
         &self,
         user_id: i64,
         matching_id: i32,
-    ) -> Result<MatchingResult, Arc<CustomError>> {
+    ) -> Result<MatchingDetailResult, Arc<CustomError>> {
         get_matching(&self.pool, user_id, matching_id).await
     }
 
@@ -158,7 +159,10 @@ impl MatchingRepository for MatchingRepoImpl {
         get_near_queue(&self.pool, user_id).await
     }
 
-    async fn get_near_matching(&self, user_id: i64) -> Result<MatchingResult, Arc<CustomError>> {
+    async fn get_near_matching(
+        &self,
+        user_id: i64,
+    ) -> Result<NearMatchingResult, Arc<CustomError>> {
         get_near_matching(&self.pool, user_id).await
     }
 

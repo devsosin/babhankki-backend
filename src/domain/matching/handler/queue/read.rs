@@ -23,7 +23,7 @@ where
 
     let params = params.0;
 
-    match usecase.read_queues(params.get_target_dt().clone()).await {
+    match usecase.read_queues(params.get_target_dt()).await {
         Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }

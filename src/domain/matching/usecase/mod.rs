@@ -7,11 +7,10 @@ use crate::global::errors::CustomError;
 use super::{
     dto::{
         group::{request::NewMatchingGroup, response::GroupMemberResponse},
-        queue::request::NewMatchingQueue,
+        queue::{request::NewMatchingQueue, response::QueueMember},
         request::NewMatching,
         response::{MatchingDetail, MatchingResponse},
     },
-    entity::{Matching, MatchingGroup, MatchingQueue},
     repository::MatchingRepository,
 };
 
@@ -38,10 +37,8 @@ pub trait MatchingUsecase: Send + Sync {
         user_id: i64,
         new_queue: &NewMatchingQueue,
     ) -> Result<i32, Arc<CustomError>>;
-    async fn read_queues(
-        &self,
-        target_dt: NaiveDate,
-    ) -> Result<Vec<MatchingQueue>, Arc<CustomError>>;
+    async fn read_queues(&self, target_dt: NaiveDate)
+    -> Result<Vec<QueueMember>, Arc<CustomError>>;
     async fn delete_queue(&self, user_id: i64, queue_id: i64) -> Result<(), Arc<CustomError>>;
 
     async fn create_matching(&self, new_matching: &NewMatching) -> Result<i32, Arc<CustomError>>;
@@ -95,8 +92,9 @@ where
     async fn read_queues(
         &self,
         target_dt: NaiveDate,
-    ) -> Result<Vec<MatchingQueue>, Arc<CustomError>> {
-        self.repository.get_matching_queues(target_dt).await
+    ) -> Result<Vec<QueueMember>, Arc<CustomError>> {
+        let qr = self.repository.get_matching_queues(target_dt).await?;
+        Ok(qr.iter().map(|q| q.to_response()).collect())
     }
 
     async fn create_matching(&self, new_matching: &NewMatching) -> Result<i32, Arc<CustomError>> {
@@ -145,20 +143,15 @@ where
                     rst = None;
                 }
 
-                let mut chatroom = matching_result.get_chatroom();
-                if Utc::now().time() < NaiveTime::from_hms_milli_opt(6, 30, 0, 1_000).unwrap() {
-                    chatroom = None;
-                }
-
-                // 리뷰도 가져와야함
-                // 리뷰는 분리..?
+                let review = matching_result.get_review();
 
                 return Ok(MatchingDetail::from_matching(
                     matching_result.get_id() as i64,
                     matching_result.get_status(),
                     matching_result.get_target_dt(),
                     rst,
-                    chatroom,
+                    None,
+                    review,
                 ));
             }
 
@@ -230,6 +223,7 @@ where
                     matching_result.get_target_dt(),
                     rst,
                     chatroom,
+                    None,
                 ));
             }
 

@@ -4,14 +4,14 @@ use sqlx::PgPool;
 
 use crate::global::errors::CustomError;
 
-use super::entity::MatchingResult;
+use super::entity::NearMatchingResult;
 
 pub async fn get_near_matching(
     pool: &PgPool,
     user_id: i64,
-) -> Result<MatchingResult, Arc<CustomError>> {
-    // 상세 조회 (식당, 리뷰)
-    let matching = sqlx::query_as::<_, MatchingResult>(
+) -> Result<NearMatchingResult, Arc<CustomError>> {
+    // 상세 조회 (식당, 채팅)
+    let matching = sqlx::query_as::<_, NearMatchingResult>(
         r#"SELECT m.id as id, m.status as status, m.target_dt as target_dt,
         r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
         c.id as chat_id, c.created_at as chat_created_at
