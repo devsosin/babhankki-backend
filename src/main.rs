@@ -32,7 +32,7 @@ pub mod domain {
     pub mod chat;
     pub mod content;
     pub mod image;
-    pub mod lucky;
+    pub mod interest;
     pub mod matching;
     pub mod notification;
     pub mod personal;
@@ -60,7 +60,7 @@ use middleware::auth::verify;
 use crate::domain::{
     auth::route::get_router as auth_router, banner::route::get_router as banner_router,
     chat::route::get_router as chat_router, content::route::get_router as content_router,
-    image::route::get_router as image_router, lucky::route::get_router as lucky_router,
+    image::route::get_router as image_router, interest::route::get_router as interest_router,
     matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     personal::route::get_router as personal_router, profile::route::get_router as profile_router,
@@ -101,7 +101,6 @@ async fn main() {
     let image_router = image_router(&pool, &bucket);
     let restaurant_router = restaurant_router(&pool);
     let banner_router = banner_router(&pool);
-    let lucky_router = lucky_router(&pool);
     let content_router = content_router(&pool);
     let notification_router = notification_router(&pool);
     let profile_router = profile_router(&pool);
@@ -109,6 +108,7 @@ async fn main() {
     let matching_router = matching_router(&pool);
     let review_router = review_router(&pool);
     let chat_router = chat_router(&pool);
+    let interest_router = interest_router(&pool);
 
     // public router
     let public_router = Router::new().nest("/auth", auth_router);
@@ -118,7 +118,6 @@ async fn main() {
         .nest("/image", image_router)
         .nest("/restaurant", restaurant_router)
         .nest("/banner", banner_router)
-        .nest("/lucky", lucky_router)
         .nest("/content", content_router)
         .nest("/notification", notification_router)
         .nest("/profile", profile_router)
@@ -126,6 +125,7 @@ async fn main() {
         .nest("/review", review_router)
         .nest("/personal", personal_router)
         .nest("/chat", chat_router)
+        .nest("/interest", interest_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))
         .layer(Extension(shared_token_manager));
 
