@@ -25,7 +25,7 @@ impl InterestResponse {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, sqlx::Type, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct Interest {
     id: i32,
     name: String,

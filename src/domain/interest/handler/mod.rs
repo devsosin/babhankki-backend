@@ -60,7 +60,8 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
 
     let interest_router = Router::new()
         .route(
-            "/{category_id}",
+            // 실제로는 카테고리 id임
+            "/{interest_id}",
             post(create_interest::<InterestUsecaseImpl<InterestRepoImpl>>),
         )
         .route(

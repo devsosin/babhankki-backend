@@ -25,25 +25,25 @@ impl UserInterest {
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct Interest {
     id: Option<i32>,
-    interest: String,
+    name: String,
     is_active: Option<bool>,
     created_at: Option<NaiveDateTime>,
     category_id: i32,
 }
 
 impl Interest {
-    pub fn new(interest: String, category_id: i32) -> Self {
+    pub fn new(name: String, category_id: i32) -> Self {
         Self {
             id: None,
-            interest,
+            name,
             category_id,
             is_active: None,
             created_at: None,
         }
     }
 
-    pub fn get_interest(&self) -> &str {
-        &self.interest
+    pub fn get_name(&self) -> &str {
+        &self.name
     }
 
     pub fn get_category_id(&self) -> i32 {
@@ -54,15 +54,15 @@ impl Interest {
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct Category {
     id: Option<i32>,
-    category: String,
+    name: String,
 }
 
 impl Category {
-    pub fn new(category: String) -> Self {
-        Self { id: None, category }
+    pub fn new(name: String) -> Self {
+        Self { id: None, name }
     }
 
-    pub fn get_category(&self) -> &str {
-        &self.category
+    pub fn get_name(&self) -> &str {
+        &self.name
     }
 }

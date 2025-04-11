@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::interest::dto::response::{Interest, InterestResponse};
 
-#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct InterestResult {
     category_id: i32,
     category_name: String,
@@ -10,6 +10,13 @@ pub struct InterestResult {
 }
 
 impl InterestResult {
+    pub fn new(category_id: i32, category_name: String, interests: Vec<Interest>) -> Self {
+        Self {
+            category_id,
+            category_name,
+            interests,
+        }
+    }
     pub fn get_category_id(&self) -> i32 {
         self.category_id
     }

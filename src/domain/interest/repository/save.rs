@@ -6,14 +6,14 @@ use crate::{domain::interest::entity::Interest, global::errors::CustomError};
 
 pub async fn save_interest(pool: &PgPool, interest: Interest) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_interest (category_id, interest) 
+        "INSERT INTO tb_interest (category_id, name) 
             VALUES ($1, $2)
-            ON CONFLICT (interest) DO NOTHING
+            ON CONFLICT (name) DO NOTHING
             RETURNING id;
     ",
     )
     .bind(interest.get_category_id())
-    .bind(interest.get_interest())
+    .bind(interest.get_name())
     .fetch_one(pool)
     .await
     .map_err(|e| {

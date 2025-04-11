@@ -13,7 +13,7 @@ use crate::{
 pub async fn create_interest<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(category_id): Path<i32>,
+    Path(interest_id): Path<i32>,
     Json(new_interest): Json<NewInterest>,
 ) -> impl IntoResponse
 where
@@ -23,7 +23,7 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
-    match usecase.create_interest(category_id, &new_interest).await {
+    match usecase.create_interest(interest_id, &new_interest).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
             (
