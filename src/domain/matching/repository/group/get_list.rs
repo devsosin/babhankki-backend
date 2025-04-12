@@ -16,7 +16,7 @@ pub async fn get_group_members(
                 FROM tb_matching_group
                 WHERE user_id = $1 AND matching_id=$2
             )
-            SELECT u.id AS user_id, u.nickname AS nickname, u.image_key AS image_key
+            SELECT u.id AS user_id, ROW_NUMBER() OVER() AS number, u.nickname AS nickname, u.image_key AS image_key
             FROM tb_matching_group g
                 JOIN tb_user u ON g.user_id = u.id
             WHERE g.matching_id=$2

@@ -125,6 +125,7 @@ impl MatchingDetailResult {
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct GroupResult {
     user_id: i64,
+    number: i32,
     nickname: String,
     image_key: String,
 }
@@ -133,6 +134,7 @@ impl GroupResult {
     pub fn to_response(&self) -> GroupMemberResponse {
         GroupMemberResponse::new(
             self.user_id,
+            self.number,
             self.nickname.to_string(),
             self.image_key.to_string(),
         )

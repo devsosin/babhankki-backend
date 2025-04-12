@@ -1,6 +1,44 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{domain::profile::entity::UpdateProfile, global::constants::FieldUpdate};
+use crate::{
+    domain::profile::entity::{Profile, UpdateProfile},
+    global::constants::FieldUpdate,
+};
+
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+pub struct NewProfile {
+    nickname: String,
+    regions: String,
+}
+
+impl NewProfile {
+    pub fn to_entity(&self, user_id: i64) -> Profile {
+        Profile::new(user_id, self.nickname.to_string(), self.regions.to_string())
+    }
+
+    pub fn get_nickname(&self) -> &str {
+        &self.nickname
+    }
+}
+
+#[derive(Deserialize, Debug, Serialize, Clone, PartialEq)]
+pub struct NicknameCheckParam {
+    nickname: Option<String>,
+}
+
+impl NicknameCheckParam {
+    pub fn new(nickname: Option<String>) -> Self {
+        Self { nickname }
+    }
+
+    pub fn get_nickname(&self) -> &str {
+        if let Some(nickname) = &self.nickname {
+            return nickname;
+        }
+
+        ""
+    }
+}
 
 #[derive(Deserialize, Debug, Serialize, Clone, PartialEq)]
 pub struct EditProfile {

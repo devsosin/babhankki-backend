@@ -6,7 +6,7 @@ use crate::global::errors::CustomError;
 
 use super::{
     dto::{
-        group::{request::NewMatchingGroup, response::GroupMemberResponse},
+        group::response::GroupMemberResponse,
         request::NewMatching,
         response::{MatchingDetail, MatchingResponse},
     },
@@ -42,11 +42,7 @@ pub trait MatchingUsecase: Send + Sync {
         matching_id: i32,
     ) -> Result<MatchingDetail, Arc<CustomError>>;
 
-    async fn create_groups(
-        &self,
-        matching_id: i32,
-        new_groups: &Vec<NewMatchingGroup>,
-    ) -> Result<Vec<i64>, Arc<CustomError>>;
+    async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn get_group_members(
@@ -119,19 +115,8 @@ where
         Ok(MatchingDetail::new())
     }
 
-    async fn create_groups(
-        &self,
-        matching_id: i32,
-        new_groups: &Vec<NewMatchingGroup>,
-    ) -> Result<Vec<i64>, Arc<CustomError>> {
-        self.repository
-            .save_groups(
-                new_groups
-                    .iter()
-                    .map(|g| g.to_entity(matching_id))
-                    .collect(),
-            )
-            .await
+    async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>> {
+        self.repository.save_group(user_id, matching_id).await
     }
 
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
@@ -147,7 +132,6 @@ where
         user_id: i64,
         matching_id: i32,
     ) -> Result<Vec<GroupMemberResponse>, Arc<CustomError>> {
-        // response 정리
         let members = self
             .repository
             .get_group_members(user_id, matching_id)

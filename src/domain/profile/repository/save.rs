@@ -1,21 +1,22 @@
 use std::sync::Arc;
 
-use sqlx::{PgPool, Row};
+use sqlx::PgPool;
 
 use crate::{domain::profile::entity::Profile, global::errors::CustomError};
 
-pub async fn save_profile(pool: &PgPool, profile: Profile) -> Result<i64, Arc<CustomError>> {
-    let result = sqlx::query(
-        "INSERT INTO tb_profile (user_id, image_key, mbti, bigfive, score) 
+pub async fn save_profile(pool: &PgPool, profile: Profile) -> Result<(), Arc<CustomError>> {
+    let _ = sqlx::query(
+        "INSERT INTO tb_profile (user_id, nickname, regions, image_key, mbti, score) 
             VALUES ($1, $2, $3, $4, $5)
-            ON CONFLICT (file_key) DO NOTHING
+            ON CONFLICT (nickname) DO NOTHING
             RETURNING id;
     ",
     )
     .bind(profile.get_user_id())
+    .bind(profile.get_nickname())
+    .bind(profile.get_regions())
     .bind(profile.get_image_key())
     .bind(profile.get_mbti())
-    .bind(profile.get_bigfive())
     .bind(profile.get_score())
     .fetch_one(pool)
     .await
@@ -31,6 +32,6 @@ pub async fn save_profile(pool: &PgPool, profile: Profile) -> Result<i64, Arc<Cu
         Arc::new(err)
     })?;
 
-    let id = result.get("id");
-    Ok(id)
+    // let id = result.get("id");
+    Ok(())
 }

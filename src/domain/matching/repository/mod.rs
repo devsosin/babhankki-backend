@@ -9,7 +9,7 @@ use get_by_id::get_matching;
 use get_list::get_matchings;
 use get_near::get_near_matching;
 use group::{
-    delete::delete_group, get_list::get_group_members, save::save_groups, update::update_group,
+    delete::delete_group, get_list::get_group_members, save::save_group, update::update_group,
 };
 use save::save_matching;
 
@@ -47,7 +47,7 @@ pub trait MatchingRepository: Send + Sync {
     async fn get_near_matching(&self, user_id: i64)
     -> Result<NearMatchingResult, Arc<CustomError>>;
 
-    async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>>;
+    async fn save_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn get_group_members(
@@ -84,8 +84,8 @@ impl MatchingRepository for MatchingRepoImpl {
         get_matching(&self.pool, user_id, matching_id).await
     }
 
-    async fn save_groups(&self, groups: Vec<MatchingGroup>) -> Result<Vec<i64>, Arc<CustomError>> {
-        save_groups(&self.pool, groups).await
+    async fn save_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>> {
+        save_group(&self.pool, user_id, matching_id).await
     }
 
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {

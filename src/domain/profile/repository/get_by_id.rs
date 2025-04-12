@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use crate::{domain::profile::entity::Profile, global::errors::CustomError};
 
 pub async fn get_profile(pool: &PgPool, user_id: i64) -> Result<Profile, Arc<CustomError>> {
-    let book = sqlx::query_as::<_, Profile>(
+    let profile = sqlx::query_as::<_, Profile>(
         "SELECT * 
         FROM tb_profile
         WHERE user_id = $1
@@ -26,5 +26,5 @@ pub async fn get_profile(pool: &PgPool, user_id: i64) -> Result<Profile, Arc<Cus
         Arc::new(err)
     })?;
 
-    Ok(book)
+    Ok(profile)
 }

@@ -2,14 +2,16 @@ use std::sync::Arc;
 
 use axum::{
     Extension, Router,
-    routing::{get, put},
+    routing::{get, post, put},
 };
+use create::create_profile;
 use sqlx::PgPool;
 
+mod create;
 mod read;
 mod update;
 
-use read::read_profile;
+use read::{check_nickname, read_profile};
 use update::update_profile;
 
 use super::{repository::ProfileRepoImpl, usecase::ProfileUsecaseImpl};
@@ -21,7 +23,15 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
     Router::new()
         .route(
             "/",
+            post(create_profile::<ProfileUsecaseImpl<ProfileRepoImpl>>),
+        )
+        .route(
+            "/",
             get(read_profile::<ProfileUsecaseImpl<ProfileRepoImpl>>),
+        )
+        .route(
+            "/check",
+            get(check_nickname::<ProfileUsecaseImpl<ProfileRepoImpl>>),
         )
         .route(
             "/",

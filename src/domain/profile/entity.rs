@@ -5,20 +5,22 @@ use crate::global::constants::FieldUpdate;
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct Profile {
     user_id: i64,
-    image_key: String,
-    mbti: String,
-    bigfive: i32,
+    nickname: String,
+    regions: String,
+    image_key: Option<String>,
+    mbti: Option<String>,
     score: i32,
 }
 
 impl Profile {
-    pub fn new(user_id: i64, image_key: String, mbti: String, bigfive: i32, score: i32) -> Self {
+    pub fn new(user_id: i64, nickname: String, regions: String) -> Self {
         Self {
             user_id,
-            image_key, // DefaultImage
-            mbti,
-            bigfive,
-            score, // 50 ?
+            nickname,
+            regions,
+            image_key: None, // DefaultImage
+            mbti: None,
+            score: 50, // 50 ?
         }
     }
 
@@ -26,16 +28,20 @@ impl Profile {
         self.user_id
     }
 
-    pub fn get_image_key(&self) -> &str {
+    pub fn get_nickname(&self) -> &str {
+        &self.nickname
+    }
+
+    pub fn get_regions(&self) -> &str {
+        &self.regions
+    }
+
+    pub fn get_image_key(&self) -> &Option<String> {
         &self.image_key
     }
 
-    pub fn get_mbti(&self) -> &str {
+    pub fn get_mbti(&self) -> &Option<String> {
         &self.mbti
-    }
-
-    pub fn get_bigfive(&self) -> i32 {
-        self.bigfive
     }
 
     pub fn get_score(&self) -> i32 {

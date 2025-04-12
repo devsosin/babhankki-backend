@@ -6,7 +6,7 @@ use axum::{
 };
 use create::create_matching;
 use group::{
-    create::create_groups, delete::delete_group, read::read_group_members, update::update_group,
+    create::create_group, delete::delete_group, read::read_group_members, update::update_group,
 };
 use read::{read_matching, read_matchings, read_near_matching};
 use sqlx::PgPool;
@@ -48,7 +48,7 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
     let group_router = Router::new()
         .route(
             "/{matching_id}",
-            post(create_groups::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+            post(create_group::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         )
         .route(
             "/{matching_id}",

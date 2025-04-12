@@ -2,39 +2,51 @@ use std::sync::Arc;
 
 use sqlx::{PgPool, Row};
 
-use crate::{domain::matching::entity::MatchingGroup, global::errors::CustomError};
+use crate::global::errors::CustomError;
 
-pub async fn save_groups(
+const MAX_MEMBER: usize = 6;
+
+pub async fn save_group(
     pool: &PgPool,
-    groups: Vec<MatchingGroup>,
-) -> Result<Vec<i64>, Arc<CustomError>> {
-    let mut param_vec: Vec<String> = Vec::new();
-    for i in 0..groups.len() {
-        param_vec.push(format!("(${}, ${})", i * 2 + 1, (i + 1) * 2));
-    }
-
-    let query = format!(
-        "INSERT INTO tb_matching_group (user_id, matching_id) 
-            VALUES {}
+    user_id: i64,
+    matching_id: i32,
+) -> Result<i64, Arc<CustomError>> {
+    let result = sqlx::query(
+        "
+        WITH MatchingExists AS (
+            SELECT m.target_dt, COUNT(*) AS cnt
+            FROM tb_matching m
+                JOIN tb_group g ON g.matching_id=m.id
+            WHERE m.id = $2
+            GROUP BY m.id
+        ),
+        UserScheduleCheck AS (
+            SELECT COUNT(*) AS cnt -- 0 이어야함
+            FROM tb_group g
+                JOIN tb_matching m ON m.id = g.matching_id
+            WHERE g.user_id = $1 
+                AND m.target_dt = (SELECT target_dt FROM MatchingExists)
+        )
+        INSERT INTO tb_group (user_id, matching_id) 
+            SELECT $1, $2
+            FROM UserScheduleCheck
+            WHERE cnt = 0 AND 6 > (SELECT cnt FROM MatchingExists)
             RETURNING id;
     ",
-        param_vec.join(", ").as_str()
-    );
-
-    let mut query_builder = sqlx::query(&query);
-
-    for group in groups {
-        query_builder = query_builder.bind(group.get_user_id());
-        query_builder = query_builder.bind(group.get_matching_id());
-    }
-
-    let result = query_builder.fetch_one(pool).await.map_err(|e| {
+    )
+    .bind(user_id)
+    .bind(matching_id)
+    .fetch_one(pool)
+    .await
+    .map_err(|e| {
         let err_msg = format!("Error(SaveMatchingGroup): {:?}", &e);
         tracing::error!("{}", err_msg);
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
-            sqlx::Error::RowNotFound => CustomError::Duplicated("MatchingGroup".to_string()),
+            sqlx::Error::RowNotFound => {
+                CustomError::ValidationError("MaxMatchingGroup".to_string())
+            }
             _ => CustomError::Unexpected(e.into()),
         };
         Arc::new(err)
