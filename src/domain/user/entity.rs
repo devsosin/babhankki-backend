@@ -13,7 +13,6 @@ pub struct User {
     password: String,
     access_token: Option<String>,
 
-    nickname: String,
     email: String,
     phone: Option<String>,
 
@@ -25,13 +24,7 @@ pub struct User {
 }
 
 impl User {
-    pub fn new(
-        username: String,
-        password: String,
-        nickname: String,
-        email: String,
-        login_type: String,
-    ) -> Self {
+    pub fn new(username: String, password: String, email: String, login_type: String) -> Self {
         Self {
             id: None,
             login_type,
@@ -39,7 +32,6 @@ impl User {
             password,
             access_token: None,
 
-            nickname,
             email,
             phone: None,
 
@@ -72,7 +64,6 @@ impl User {
             password: self.password,
             access_token: self.access_token,
 
-            nickname: self.nickname,
             email: self.email,
             phone: self.phone,
 
@@ -92,9 +83,6 @@ impl User {
     }
     pub fn get_password(&self) -> &str {
         &self.password
-    }
-    pub fn get_nickname(&self) -> &str {
-        &self.nickname
     }
     pub fn get_login_type(&self) -> &str {
         &self.login_type
@@ -120,7 +108,6 @@ impl User {
             self.id.unwrap(),
             self.username.to_string(),
             self.email.to_string(),
-            self.nickname.to_string(),
             self.login_type.parse().unwrap(),
             self.phone.clone(),
             self.is_admin,
@@ -133,7 +120,6 @@ pub(super) struct UpdateUser {
     profile_id: FieldUpdate<i32>,
     password: FieldUpdate<String>,
     phone: FieldUpdate<String>,
-    nickname: FieldUpdate<String>,
 }
 
 impl UpdateUser {
@@ -141,13 +127,11 @@ impl UpdateUser {
         profile_id: FieldUpdate<i32>,
         password: FieldUpdate<String>,
         phone: FieldUpdate<String>,
-        nickname: FieldUpdate<String>,
     ) -> Self {
         Self {
             profile_id,
             password,
             phone,
-            nickname,
         }
     }
 
@@ -159,8 +143,5 @@ impl UpdateUser {
     }
     pub fn get_phone(&self) -> &FieldUpdate<String> {
         &self.phone
-    }
-    pub fn get_nickname(&self) -> &FieldUpdate<String> {
-        &self.nickname
     }
 }

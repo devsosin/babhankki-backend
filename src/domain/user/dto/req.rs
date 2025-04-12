@@ -2,7 +2,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::{domain::user::entity::UpdateUser, global::constants::FieldUpdate};
 
-
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq)]
 pub struct EditPassword {
     new: String,
@@ -24,7 +23,6 @@ pub struct EditUser {
     profile_id: Option<i32>,
     password: Option<EditPassword>,
     phone: Option<String>,
-    nickname: Option<String>,
 }
 
 impl EditUser {
@@ -32,13 +30,11 @@ impl EditUser {
         profile_id: Option<i32>,
         password: Option<EditPassword>,
         phone: Option<String>,
-        nickname: Option<String>,
     ) -> Self {
         Self {
             profile_id,
             password,
             phone,
-            nickname,
         }
     }
     pub fn get_password(&self) -> &Option<EditPassword> {
@@ -63,10 +59,6 @@ impl EditUser {
             Some(v) => FieldUpdate::Set(v),
             None => FieldUpdate::NoChange,
         };
-        let nickname = match self.nickname {
-            Some(v) => FieldUpdate::Set(v),
-            None => FieldUpdate::NoChange,
-        };
-        UpdateUser::new(profile_id, password, phone, nickname)
+        UpdateUser::new(profile_id, password, phone)
     }
 }

@@ -26,16 +26,15 @@ impl SaveUserRepo for SaveUserRepoImpl {
 
 pub async fn save_user(pool: &PgPool, user: User) -> Result<i64, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_user (username, password, nickname, phone, 
+        "INSERT INTO tb_user (username, password, phone, 
                                         login_type, email, access_token) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ($1, $2, $3, $4, $5, $6)
             ON CONFLICT (username) DO NOTHING
             RETURNING id;
     ",
     )
     .bind(user.get_username())
     .bind(user.get_password())
-    .bind(user.get_nickname())
     .bind(user.get_phone())
     .bind(user.get_login_type().to_string())
     .bind(user.get_email())

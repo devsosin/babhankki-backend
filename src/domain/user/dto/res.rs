@@ -7,8 +7,7 @@ pub struct UserInfo {
     id: i64,
     login_type: LoginType,
     username: String,
-    email: String, // masking
-    nickname: String,
+    email: String,         // masking
     phone: Option<String>, // masking
     is_admin: bool,
 }
@@ -18,7 +17,6 @@ impl UserInfo {
         id: i64,
         username: String,
         email: String, // masking
-        nickname: String,
         login_type: LoginType,
         phone: Option<String>, // masking
         is_admin: bool,
@@ -27,7 +25,6 @@ impl UserInfo {
             id,
             username,
             email,
-            nickname,
             login_type,
             phone,
             is_admin,

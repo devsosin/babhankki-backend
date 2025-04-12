@@ -8,7 +8,6 @@ pub struct LoginInfo {
     password: String,
     login_type: LoginType,
     email: Option<String>,
-    nickname: Option<String>,
     access_token: Option<String>,
 }
 
@@ -18,7 +17,6 @@ impl LoginInfo {
         password: String,
         login_type: LoginType,
         email: Option<String>,
-        nickname: Option<String>,
         access_token: Option<String>,
     ) -> Self {
         Self {
@@ -26,7 +24,6 @@ impl LoginInfo {
             password,
             login_type,
             email,
-            nickname,
             access_token,
         }
     }
@@ -47,10 +44,6 @@ impl LoginInfo {
         &self.email
     }
 
-    pub fn get_nickname(&self) -> &Option<String> {
-        &self.nickname
-    }
-
     pub fn get_access_token(&self) -> &Option<String> {
         &self.access_token
     }
@@ -59,7 +52,6 @@ impl LoginInfo {
         User::new(
             self.username.to_string(),
             hashed_password,
-            self.nickname.as_ref().unwrap().to_string(),
             self.email.as_ref().unwrap().to_string(),
             self.login_type.to_string(),
         )
