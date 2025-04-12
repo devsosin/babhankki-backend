@@ -9,7 +9,6 @@ use crate::{
     middleware::auth::AuthInfo,
 };
 
-// 그룹원 조회
 pub async fn read_interests<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,

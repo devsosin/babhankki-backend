@@ -9,15 +9,13 @@ pub async fn save_question(
     question: PersonalQuestion,
 ) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_personal_question (pq_type, question, answers) 
-            VALUES ($1, $2, $3)
+        "INSERT INTO tb_personal_question (question) 
+            VALUES ($1)
             ON CONFLICT (question) DO NOTHING
             RETURNING id;
     ",
     )
-    .bind(question.get_pq_type())
     .bind(question.get_question())
-    .bind(question.get_answers())
     .fetch_one(pool)
     .await
     .map_err(|e| {

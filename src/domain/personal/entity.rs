@@ -25,42 +25,23 @@ impl PersonalitiesTest {
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct PersonalQuestion {
     id: Option<i32>,
-    pq_type: String,
     question: String,
-    answers: String,
     is_active: Option<bool>,
     created_at: Option<NaiveDateTime>,
 }
 
-pub enum QuestionType {
-    MULTIPLE, // 객관식
-    ESSAY,    // 주관식
-    RATING,   // 라디오
-    STAR,     // 별점 평가형
-}
-
 impl PersonalQuestion {
-    pub fn new(pq_type: String, question: String, answers: String) -> Self {
+    pub fn new(question: String) -> Self {
         Self {
             id: None,
-            pq_type,
             question,
-            answers,
             is_active: None,
             created_at: None,
         }
     }
 
-    pub fn get_pq_type(&self) -> &str {
-        &self.pq_type
-    }
-
     pub fn get_question(&self) -> &str {
         &self.question
-    }
-
-    pub fn get_answers(&self) -> &str {
-        &self.answers
     }
 }
 
@@ -69,11 +50,11 @@ pub struct PersonalAnswer {
     id: Option<i64>,
     test_id: Option<i64>,
     question_id: i32,
-    answer: String,
+    answer: i32,
 }
 
 impl PersonalAnswer {
-    pub fn new(question_id: i32, answer: String) -> Self {
+    pub fn new(question_id: i32, answer: i32) -> Self {
         Self {
             id: None,
             test_id: None,
@@ -90,7 +71,7 @@ impl PersonalAnswer {
         self.question_id
     }
 
-    pub fn get_answer(&self) -> &str {
-        &self.answer
+    pub fn get_answer(&self) -> i32 {
+        self.answer
     }
 }

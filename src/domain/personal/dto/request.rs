@@ -8,10 +8,6 @@ pub struct NewPersonalTest {
 }
 
 impl NewPersonalTest {
-    pub fn new(answers: Vec<NewPersonalAnswer>) -> Self {
-        Self { answers }
-    }
-
     pub fn to_test_entity(&self, user_id: i64) -> PersonalitiesTest {
         PersonalitiesTest::new(user_id)
     }
@@ -24,18 +20,11 @@ impl NewPersonalTest {
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct NewPersonalAnswer {
     question_id: i32,
-    answer: String,
+    answer: i32,
 }
 
 impl NewPersonalAnswer {
-    pub fn new(question_id: i32, answer: String) -> Self {
-        Self {
-            question_id,
-            answer,
-        }
-    }
-
     pub fn to_entity(&self) -> PersonalAnswer {
-        PersonalAnswer::new(self.question_id, self.answer.to_string())
+        PersonalAnswer::new(self.question_id, self.answer)
     }
 }
