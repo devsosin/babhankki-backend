@@ -3,10 +3,7 @@ use std::str::FromStr;
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::Serialize;
 
-use crate::{
-    domain::matching::entity::{Matching, MatchingQueue},
-    global::errors::CustomError,
-};
+use crate::{domain::matching::entity::Matching, global::errors::CustomError};
 
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub struct MatchingResponse {
@@ -16,14 +13,6 @@ pub struct MatchingResponse {
 }
 
 impl MatchingResponse {
-    pub fn from_queue(queue: &MatchingQueue) -> Self {
-        Self {
-            id: queue.get_id(),
-            status: MatchingStatus::from_str("queue").unwrap(),
-            target_dt: Some(*queue.get_target_dt()),
-        }
-    }
-
     pub fn from_matching(matching: &Matching) -> Self {
         Self {
             id: Some(matching.get_id() as i64),
@@ -58,16 +47,6 @@ impl MatchingDetail {
             review: None,
         }
     }
-    pub fn from_queue(queue: MatchingQueue) -> Self {
-        Self {
-            id: queue.get_id(),
-            status: MatchingStatus::from_str("queue").unwrap(),
-            target_dt: Some(*queue.get_target_dt()),
-            restaurant: None,
-            chatroom: None,
-            review: None,
-        }
-    }
 
     pub fn from_matching(
         id: i64,
@@ -93,13 +72,9 @@ impl MatchingDetail {
 pub enum MatchingStatus {
     // 매칭 없음
     NONE,
-    // 매칭 대기 중
-    QUEUE,
-    // 식당 공개 전
-    WAIT,
-    // 식당 공개
-    PREOPEN,
     // 사전 채팅방 생성
+    PREOPEN,
+    // 진행 중
     OPEN,
     // 진행 중 (사실 여기서 끝날때까지 진행중은 없을듯)
     FINISH,
@@ -110,8 +85,6 @@ impl FromStr for MatchingStatus {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
-            "queue" => Ok(MatchingStatus::QUEUE),
-            "wait" => Ok(MatchingStatus::WAIT),
             "preopen" => Ok(MatchingStatus::PREOPEN),
             "open" => Ok(MatchingStatus::OPEN),
             "finish" => Ok(MatchingStatus::FINISH),

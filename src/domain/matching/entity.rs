@@ -102,32 +102,3 @@ impl MatchingGroup {
         self.matching_id
     }
 }
-
-#[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
-pub struct MatchingQueue {
-    id: Option<i64>,
-    user_id: i64,
-    target_dt: NaiveDate,
-}
-
-impl MatchingQueue {
-    pub fn new(user_id: i64, target_dt: NaiveDate) -> Self {
-        Self {
-            id: None,
-            user_id,
-            target_dt,
-        }
-    }
-
-    pub fn get_id(&self) -> Option<i64> {
-        self.id
-    }
-
-    pub fn get_user_id(&self) -> i64 {
-        self.user_id
-    }
-
-    pub fn get_target_dt(&self) -> &NaiveDate {
-        &self.target_dt
-    }
-}

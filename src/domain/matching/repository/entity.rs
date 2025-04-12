@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::matching::dto::{
     group::response::GroupMemberResponse,
-    queue::response::{QueueMember, UserInfo},
     response::{ChatRoom, MatchingReview, Restaurant},
 };
 
@@ -137,25 +136,5 @@ impl GroupResult {
             self.nickname.to_string(),
             self.image_key.to_string(),
         )
-    }
-}
-
-#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
-pub struct QueueMemberResult {
-    queue_id: i64,
-    target_dt: NaiveDate,
-    user_id: i64,
-    nickname: String,
-    image_key: String,
-}
-
-impl QueueMemberResult {
-    pub fn to_response(&self) -> QueueMember {
-        let user_info = UserInfo::new(
-            self.user_id,
-            self.nickname.to_string(),
-            self.image_key.to_string(),
-        );
-        QueueMember::new(self.queue_id, self.target_dt, user_info)
     }
 }

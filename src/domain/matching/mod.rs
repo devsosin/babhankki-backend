@@ -1,9 +1,5 @@
 mod entity;
 mod dto {
-    pub mod queue {
-        pub mod request;
-        pub mod response;
-    }
     pub mod group {
         pub mod request;
         pub mod response;

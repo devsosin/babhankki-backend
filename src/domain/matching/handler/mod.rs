@@ -11,12 +11,6 @@ use group::{
 use read::{read_matching, read_matchings, read_near_matching};
 use sqlx::PgPool;
 
-mod queue {
-    pub mod create;
-    pub mod delete;
-    pub mod read;
-}
-
 mod group {
     pub mod create;
     pub mod delete;
@@ -27,27 +21,11 @@ mod group {
 mod create;
 mod read;
 
-use queue::{create::create_queue, delete::delete_queue, read::read_queues};
-
 use super::{repository::MatchingRepoImpl, usecase::MatchingUsecaseImpl};
 
 pub fn get_router(pool: &Arc<PgPool>) -> Router {
     let repository = MatchingRepoImpl::new(pool.clone());
     let usecase = MatchingUsecaseImpl::new(repository);
-
-    let queue_router = Router::new()
-        .route(
-            "/",
-            post(create_queue::<MatchingUsecaseImpl<MatchingRepoImpl>>),
-        )
-        .route(
-            "/",
-            get(read_queues::<MatchingUsecaseImpl<MatchingRepoImpl>>),
-        )
-        .route(
-            "/{queue_id}",
-            delete(delete_queue::<MatchingUsecaseImpl<MatchingRepoImpl>>),
-        );
 
     let matching_router = Router::new()
         .route(
@@ -87,7 +65,6 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
 
     Router::new()
         .merge(matching_router)
-        .nest("/queue", queue_router)
         .nest("/group", group_router)
         .layer(Extension(Arc::new(usecase)))
 }
