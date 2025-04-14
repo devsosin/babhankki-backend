@@ -37,5 +37,5 @@ async fn _refresh<T>(repository: &T, id: i64) -> Result<UserInfo, Arc<CustomErro
 where
     T: GetUserByIdRepo,
 {
-    Ok(repository.get_by_id(id).await?.to_info())
+    Ok(repository.get_by_id(id).await?.to_info(false))
 }

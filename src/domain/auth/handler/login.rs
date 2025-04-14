@@ -56,7 +56,8 @@ where
         .path("/")
         .http_only(true);
 
-    let mut response = Response::new(json!({"message": "성공"}).to_string());
+    let mut response =
+        Response::new(json!({"message": "성공", "is_signup": user_info.is_signup()}).to_string());
 
     let headers = response.headers_mut();
     headers.append(

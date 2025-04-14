@@ -68,6 +68,7 @@ where
     U: SaveUserRepo,
 {
     let result = login_repo.get_by_username(login_info.get_username()).await;
+    let mut is_signup = false;
     let user;
     if let Err(e) = result {
         user = match login_info.get_login_type() {
@@ -77,6 +78,7 @@ where
                 let oauth_user = login_info.to_entity(hashed);
 
                 let new_id = save_repo.save_user(oauth_user.clone()).await?;
+                is_signup = true;
                 Ok(oauth_user.id(new_id).build())
             }
         }?;
@@ -91,5 +93,5 @@ where
         )));
     }
 
-    Ok(user.to_info())
+    Ok(user.to_info(is_signup))
 }

@@ -10,6 +10,7 @@ pub struct UserInfo {
     email: String,         // masking
     phone: Option<String>, // masking
     is_admin: bool,
+    is_signup: bool,
 }
 
 impl UserInfo {
@@ -20,6 +21,7 @@ impl UserInfo {
         login_type: LoginType,
         phone: Option<String>, // masking
         is_admin: bool,
+        is_signup: bool,
     ) -> Self {
         Self {
             id,
@@ -28,6 +30,7 @@ impl UserInfo {
             login_type,
             phone,
             is_admin,
+            is_signup,
         }
     }
 
@@ -41,5 +44,9 @@ impl UserInfo {
 
     pub fn is_admin(&self) -> bool {
         self.is_admin
+    }
+
+    pub fn is_signup(&self) -> bool {
+        self.is_signup
     }
 }

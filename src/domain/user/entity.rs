@@ -103,7 +103,7 @@ impl User {
         &self.updated_at
     }
 
-    pub fn to_info(&self) -> UserInfo {
+    pub fn to_info(&self, is_signup: bool) -> UserInfo {
         UserInfo::new(
             self.id.unwrap(),
             self.username.to_string(),
@@ -111,6 +111,7 @@ impl User {
             self.login_type.parse().unwrap(),
             self.phone.clone(),
             self.is_admin,
+            is_signup,
         )
     }
 }
