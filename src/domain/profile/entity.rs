@@ -51,31 +51,37 @@ impl Profile {
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct UpdateProfile {
+    nickname: FieldUpdate<String>,
+    regions: FieldUpdate<String>,
     image_key: FieldUpdate<String>,
     mbti: FieldUpdate<String>,
-    bigfive: FieldUpdate<i32>,
 }
 
 impl UpdateProfile {
     pub fn new(
+        nickname: FieldUpdate<String>,
+        regions: FieldUpdate<String>,
         image_key: FieldUpdate<String>,
         mbti: FieldUpdate<String>,
-        bigfive: FieldUpdate<i32>,
     ) -> Self {
         Self {
+            nickname,
+            regions,
             image_key,
             mbti,
-            bigfive,
         }
     }
 
+    pub fn get_nickname(&self) -> &FieldUpdate<String> {
+        &self.nickname
+    }
+    pub fn get_regions(&self) -> &FieldUpdate<String> {
+        &self.regions
+    }
     pub fn get_image_key(&self) -> &FieldUpdate<String> {
         &self.image_key
     }
     pub fn get_mbti(&self) -> &FieldUpdate<String> {
         &self.mbti
-    }
-    pub fn get_bigfive(&self) -> &FieldUpdate<i32> {
-        &self.bigfive
     }
 }

@@ -18,7 +18,7 @@ where
     T: BannerUsecase,
 {
     tracing::debug!("CALL: Create Banner");
-    tracing::info!("Create Banner : {}", new_banner.get_file_key());
+    tracing::info!("Create Banner : {}", new_banner.get_image_key());
 
     if !auth_info.is_admin() {
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();

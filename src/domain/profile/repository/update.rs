@@ -35,14 +35,17 @@ pub async fn update_profile(
             UPDATE tb_profile SET "
         .to_string();
 
+    if let FieldUpdate::Set(_) = edit_profile.get_nickname() {
+        update_query.push_str(&make_query(&mut index, "nickname"));
+    };
+    if let FieldUpdate::Set(_) = edit_profile.get_regions() {
+        update_query.push_str(&make_query(&mut index, "regions"));
+    };
     if let FieldUpdate::Set(_) = edit_profile.get_image_key() {
         update_query.push_str(&make_query(&mut index, "image_key"));
     };
     if let FieldUpdate::Set(_) = edit_profile.get_mbti() {
         update_query.push_str(&make_query(&mut index, "mbti"));
-    };
-    if let FieldUpdate::Set(_) = edit_profile.get_bigfive() {
-        update_query.push_str(&make_query(&mut index, "bigfive"));
     };
 
     if index == 1 {
@@ -63,13 +66,16 @@ pub async fn update_profile(
 
     let mut query_builder = sqlx::query_as::<_, UpdateResult>(&query).bind(user_id);
 
+    if let FieldUpdate::Set(v) = edit_profile.get_nickname() {
+        query_builder = query_builder.bind(v);
+    }
+    if let FieldUpdate::Set(v) = edit_profile.get_regions() {
+        query_builder = query_builder.bind(v);
+    }
     if let FieldUpdate::Set(v) = edit_profile.get_image_key() {
         query_builder = query_builder.bind(v);
     }
     if let FieldUpdate::Set(v) = edit_profile.get_mbti() {
-        query_builder = query_builder.bind(v);
-    }
-    if let FieldUpdate::Set(v) = edit_profile.get_bigfive() {
         query_builder = query_builder.bind(v);
     }
 

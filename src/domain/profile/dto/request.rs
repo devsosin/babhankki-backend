@@ -42,21 +42,38 @@ impl NicknameCheckParam {
 
 #[derive(Deserialize, Debug, Serialize, Clone, PartialEq)]
 pub struct EditProfile {
+    nickname: Option<String>,
+    regions: Option<String>,
     image_key: Option<String>,
     mbti: Option<String>,
-    bigfive: Option<i32>,
 }
 
 impl EditProfile {
-    pub fn new(image_key: Option<String>, mbti: Option<String>, bigfive: Option<i32>) -> Self {
+    pub fn new(
+        nickname: Option<String>,
+        regions: Option<String>,
+        image_key: Option<String>,
+        mbti: Option<String>,
+    ) -> Self {
         Self {
+            nickname,
+            regions,
             image_key,
             mbti,
-            bigfive,
         }
     }
 
     pub fn to_update(self) -> UpdateProfile {
+        let nickname = match self.nickname {
+            // 기본이미지로 변경
+            Some(v) => FieldUpdate::Set(v),
+            None => FieldUpdate::NoChange,
+        };
+        let regions = match self.regions {
+            // 기본이미지로 변경
+            Some(v) => FieldUpdate::Set(v),
+            None => FieldUpdate::NoChange,
+        };
         let image_key = match self.image_key {
             // 기본이미지로 변경
             Some(v) => FieldUpdate::Set(v),
@@ -66,10 +83,6 @@ impl EditProfile {
             Some(v) => FieldUpdate::Set(v),
             None => FieldUpdate::NoChange,
         };
-        let bigfive = match self.bigfive {
-            Some(v) => FieldUpdate::Set(v),
-            None => FieldUpdate::NoChange,
-        };
-        UpdateProfile::new(image_key, mbti, bigfive)
+        UpdateProfile::new(nickname, regions, image_key, mbti)
     }
 }

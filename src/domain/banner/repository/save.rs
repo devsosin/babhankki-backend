@@ -6,13 +6,13 @@ use crate::{domain::banner::entity::Banner, global::errors::CustomError};
 
 pub async fn save_banner(pool: &PgPool, banner: Banner) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_banner (file_key, is_active) 
+        "INSERT INTO tb_banner (image_key, is_active) 
             VALUES ($1, $2)
-            ON CONFLICT (file_key) DO NOTHING
+            ON CONFLICT (image_key) DO NOTHING
             RETURNING id;
     ",
     )
-    .bind(banner.get_file_key())
+    .bind(banner.get_image_key())
     .bind(banner.is_active())
     .fetch_one(pool)
     .await
