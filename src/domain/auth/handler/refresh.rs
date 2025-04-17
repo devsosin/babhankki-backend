@@ -8,7 +8,7 @@ use axum_extra::extract::{
     CookieJar,
     cookie::{Cookie, SameSite},
 };
-use hyper::{StatusCode, header};
+use hyper::{HeaderMap, StatusCode, header};
 use serde_json::json;
 
 use crate::{
@@ -23,14 +23,22 @@ use crate::{
 pub async fn refresh_token<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_config): Extension<Arc<AuthConfig>>,
+    headers: HeaderMap,
     cookie_jar: CookieJar,
 ) -> impl IntoResponse
 where
     T: RefreshTokenUsecase,
 {
+    // header에서 가져오기 없으면
     let token = cookie_jar
         .get("refresh")
-        .map(|cookie| cookie.value().to_string());
+        .map(|cookie| cookie.value().to_string())
+        .or_else(|| {
+            headers
+                .get("refresh")
+                .and_then(|refresh_header| refresh_header.to_str().ok())
+                .and_then(|refresh_value| Some(refresh_value.to_string()))
+        });
 
     let token = if let Some(token) = token {
         token
