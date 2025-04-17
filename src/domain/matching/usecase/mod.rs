@@ -31,11 +31,13 @@ where
 
 pub trait MatchingUsecase: Send + Sync {
     async fn create_matching(&self, new_matching: &NewMatching) -> Result<i32, Arc<CustomError>>;
-    async fn read_matchings(
+    async fn read_matchings_with_month(
         &self,
         user_id: i64,
-        month: i32,
+        ym: &str,
     ) -> Result<Vec<MatchingResponse>, Arc<CustomError>>;
+    async fn read_matchings(&self, user_id: i64)
+    -> Result<Vec<MatchingResponse>, Arc<CustomError>>;
     async fn read_matching(
         &self,
         user_id: i64,
@@ -64,22 +66,30 @@ where
             .await
     }
 
-    async fn read_matchings(
+    async fn read_matchings_with_month(
         &self,
         user_id: i64,
-        month: i32,
+        ym: &str,
     ) -> Result<Vec<MatchingResponse>, Arc<CustomError>> {
-        let mut matchings = self
+        let matchings = self
             .repository
-            .get_matchings(user_id, month)
+            .get_matchings_with_month(user_id, ym)
             .await
             .unwrap()
             .iter()
-            .map(|m| MatchingResponse::from_matching(m))
+            .map(|m| {
+                MatchingResponse::from_matching(
+                    m.get_id() as i64,
+                    m.get_status(),
+                    m.get_target_dt(),
+                    m.is_participated(),
+                    m.get_restaurant(),
+                )
+            })
             .collect::<Vec<MatchingResponse>>();
 
         // 결과값 정렬 되는지 확인
-        matchings.sort_by(|a, b| a.get_target_dt().cmp(&b.get_target_dt()));
+        // matchings.sort_by(|a, b| a.get_target_dt().cmp(&b.get_target_dt()));
 
         Ok(matchings)
     }
@@ -160,5 +170,29 @@ where
             chatroom,
             None,
         ));
+    }
+
+    async fn read_matchings(
+        &self,
+        user_id: i64,
+    ) -> Result<Vec<MatchingResponse>, Arc<CustomError>> {
+        let matchings = self
+            .repository
+            .get_matchings(user_id)
+            .await
+            .unwrap()
+            .iter()
+            .map(|m| {
+                MatchingResponse::from_matching(
+                    m.get_id() as i64,
+                    m.get_status(),
+                    m.get_target_dt(),
+                    m.is_participated(),
+                    m.get_restaurant(),
+                )
+            })
+            .collect::<Vec<MatchingResponse>>();
+
+        Ok(matchings)
     }
 }

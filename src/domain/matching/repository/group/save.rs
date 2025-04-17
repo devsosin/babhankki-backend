@@ -14,16 +14,14 @@ pub async fn save_group(
     let result = sqlx::query(
         "
         WITH MatchingExists AS (
-            SELECT m.target_dt, COUNT(*) AS cnt
+            SELECT m.target_dt
             FROM tb_matching m
-                JOIN tb_group g ON g.matching_id=m.id
             WHERE m.id = $2
-            GROUP BY m.id
         ),
         UserScheduleCheck AS (
             SELECT COUNT(*) AS cnt -- 0 이어야함
             FROM tb_group g
-                JOIN tb_matching m ON m.id = g.matching_id
+                LEFT JOIN tb_matching m ON m.id = g.matching_id
             WHERE g.user_id = $1 
                 AND m.target_dt = (SELECT target_dt FROM MatchingExists)
         )

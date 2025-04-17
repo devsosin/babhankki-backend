@@ -3,26 +3,32 @@ use std::str::FromStr;
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::Serialize;
 
-use crate::{domain::matching::entity::Matching, global::errors::CustomError};
+use crate::global::errors::CustomError;
 
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub struct MatchingResponse {
-    id: Option<i64>,
+    id: i64,
     status: MatchingStatus,
-    target_dt: Option<NaiveDate>,
+    target_dt: NaiveDate,
+    is_participated: bool,
+    restaurant: Restaurant,
 }
 
 impl MatchingResponse {
-    pub fn from_matching(matching: &Matching) -> Self {
+    pub fn from_matching(
+        id: i64,
+        status: &str,
+        target_dt: NaiveDate,
+        is_participated: bool,
+        restaurant: Restaurant,
+    ) -> Self {
         Self {
-            id: Some(matching.get_id() as i64),
-            status: MatchingStatus::from_str(matching.get_status()).unwrap(),
-            target_dt: Some(*matching.get_target_dt()),
+            id,
+            status: MatchingStatus::from_str(status).unwrap(),
+            target_dt,
+            is_participated,
+            restaurant,
         }
-    }
-
-    pub fn get_target_dt(&self) -> NaiveDate {
-        self.target_dt.unwrap()
     }
 }
 

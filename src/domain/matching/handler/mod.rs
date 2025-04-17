@@ -8,7 +8,7 @@ use create::create_matching;
 use group::{
     create::create_group, delete::delete_group, read::read_group_members, update::update_group,
 };
-use read::{read_matching, read_matchings, read_near_matching};
+use read::{read_matching, read_matchings, read_matchings_with_month, read_near_matching};
 use sqlx::PgPool;
 
 mod group {
@@ -31,6 +31,10 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         .route(
             "/",
             post(create_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/ym",
+            get(read_matchings_with_month::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         )
         .route(
             "/",

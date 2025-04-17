@@ -4,9 +4,9 @@ use std::sync::Arc;
 use crate::global::errors::CustomError;
 
 use super::entity::{Matching, MatchingGroup};
-use entity::{GroupResult, MatchingDetailResult, NearMatchingResult};
+use entity::{GroupResult, MatchingDetailResult, MatchingResult, NearMatchingResult};
 use get_by_id::get_matching;
-use get_list::get_matchings;
+use get_list::{get_matchings, get_matchings_with_month};
 use get_near::get_near_matching;
 use group::{
     delete::delete_group, get_list::get_group_members, save::save_group, update::update_group,
@@ -34,11 +34,12 @@ pub struct MatchingRepoImpl {
 
 pub trait MatchingRepository: Send + Sync {
     async fn save_matching(&self, matching: Matching) -> Result<i32, Arc<CustomError>>;
-    async fn get_matchings(
+    async fn get_matchings_with_month(
         &self,
         user_id: i64,
-        month: i32,
-    ) -> Result<Vec<Matching>, Arc<CustomError>>;
+        ym: &str,
+    ) -> Result<Vec<MatchingResult>, Arc<CustomError>>;
+    async fn get_matchings(&self, user_id: i64) -> Result<Vec<MatchingResult>, Arc<CustomError>>;
     async fn get_matching(
         &self,
         user_id: i64,
@@ -68,12 +69,12 @@ impl MatchingRepository for MatchingRepoImpl {
         save_matching(&self.pool, matching).await
     }
 
-    async fn get_matchings(
+    async fn get_matchings_with_month(
         &self,
         user_id: i64,
-        month: i32,
-    ) -> Result<Vec<Matching>, Arc<CustomError>> {
-        get_matchings(&self.pool, user_id, month).await
+        ym: &str,
+    ) -> Result<Vec<MatchingResult>, Arc<CustomError>> {
+        get_matchings_with_month(&self.pool, user_id, ym).await
     }
 
     async fn get_matching(
@@ -109,5 +110,9 @@ impl MatchingRepository for MatchingRepoImpl {
         user_id: i64,
     ) -> Result<NearMatchingResult, Arc<CustomError>> {
         get_near_matching(&self.pool, user_id).await
+    }
+
+    async fn get_matchings(&self, user_id: i64) -> Result<Vec<MatchingResult>, Arc<CustomError>> {
+        get_matchings(&self.pool, user_id).await
     }
 }

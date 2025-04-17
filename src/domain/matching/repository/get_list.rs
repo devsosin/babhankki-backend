@@ -2,23 +2,65 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{domain::matching::entity::Matching, global::errors::CustomError};
+use crate::global::errors::CustomError;
+
+use super::entity::MatchingResult;
+
+pub async fn get_matchings_with_month(
+    pool: &PgPool,
+    user_id: i64,
+    ym: &str,
+) -> Result<Vec<MatchingResult>, Arc<CustomError>> {
+    let rows = sqlx::query_as::<_, MatchingResult>(
+        r#"
+        SELECT m.id as id, m.status as status, m.target_dt as target_dt,
+        r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
+        true as is_participated
+        FROM tb_matching m
+        JOIN tb_restaurant r ON r.id = m.restaurant_id 
+        JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
+        WHERE to_char(m.target_dt, 'YYYY-MM') = $2
+        ORDER BY m.target_dt
+        "#,
+    )
+    .bind(user_id)
+    .bind(ym)
+    .fetch_all(pool)
+    .await
+    .map_err(|e| {
+        let err_msg = format!("Error(GetMatchingsMonth): {:?}", &e);
+        tracing::error!("{}", err_msg);
+
+        let err = match e {
+            sqlx::Error::Database(_) => CustomError::DatabaseError(e),
+            // sqlx::Error::RowNotFound => CustomError::NotFound("Matchings".to_string()),
+            _ => CustomError::Unexpected(e.into()),
+        };
+
+        Arc::new(err)
+    })?;
+
+    Ok(rows)
+}
 
 pub async fn get_matchings(
     pool: &PgPool,
     user_id: i64,
-    month: i32,
-) -> Result<Vec<Matching>, Arc<CustomError>> {
-    let rows = sqlx::query_as::<_, Matching>(
+) -> Result<Vec<MatchingResult>, Arc<CustomError>> {
+    let rows = sqlx::query_as::<_, MatchingResult>(
         r#"
-        SELECT * 
+        SELECT m.id as id, m.status as status, m.target_dt as target_dt,
+            r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
+            COALESCE(BOOL_OR(g.user_id = $1), false) as is_participated
         FROM tb_matching m
-        JOIN tb_matching_group g ON m.id = g.matching_id AND g.user_id = $1
-        WHERE to_char(m.target_dt, 'MM') = $2
+            JOIN tb_restaurant r ON r.id = m.restaurant_id 
+            LEFT JOIN tb_group g ON m.id = g.matching_id
+        WHERE m.target_dt >= NOW() 
+        GROUP BY m.id, r.id
+        ORDER BY m.id
         "#,
     )
     .bind(user_id)
-    .bind(format!("{:02}", month))
     .fetch_all(pool)
     .await
     .map_err(|e| {

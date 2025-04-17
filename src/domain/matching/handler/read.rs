@@ -14,7 +14,7 @@ use crate::{
     middleware::auth::AuthInfo,
 };
 
-pub async fn read_matchings<T>(
+pub async fn read_matchings_with_month<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
     params: Query<MatchingSearchParam>,
@@ -24,14 +24,27 @@ where
 {
     let params = params.0;
 
-    if params.get_month() < 1 || params.get_month() > 12 {
+    if !params.is_validate() {
         return CustomError::ValidationError("month range".to_string()).into_response();
     }
 
     match usecase
-        .read_matchings(auth_info.get_user_id(), params.get_month())
+        .read_matchings_with_month(auth_info.get_user_id(), &params.get_ym())
         .await
     {
+        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Err(err) => err.as_ref().into_response(),
+    }
+}
+
+pub async fn read_matchings<T>(
+    Extension(usecase): Extension<Arc<T>>,
+    Extension(auth_info): Extension<AuthInfo>,
+) -> impl IntoResponse
+where
+    T: MatchingUsecase,
+{
+    match usecase.read_matchings(auth_info.get_user_id()).await {
         Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }

@@ -7,6 +7,51 @@ use crate::domain::matching::dto::{
 };
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
+pub struct MatchingResult {
+    id: i32,
+    status: String,
+    target_dt: NaiveDate,
+
+    rst_id: i32,
+    rst_name: String,
+    rst_map_key: String,
+    rst_image_key: String,
+    rst_city: String,
+    rst_region: String,
+
+    is_participated: bool,
+}
+
+impl MatchingResult {
+    pub fn get_id(&self) -> i32 {
+        self.id
+    }
+
+    pub fn get_status(&self) -> &str {
+        &self.status
+    }
+
+    pub fn get_target_dt(&self) -> NaiveDate {
+        self.target_dt
+    }
+
+    pub fn get_restaurant(&self) -> Restaurant {
+        Restaurant::new(
+            self.rst_id,
+            self.rst_name.to_string(),
+            self.rst_map_key.to_string(),
+            self.rst_image_key.to_string(),
+            self.rst_city.to_string(),
+            self.rst_region.to_string(),
+        )
+    }
+
+    pub fn is_participated(&self) -> bool {
+        self.is_participated
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct NearMatchingResult {
     id: i32,
     status: String,
