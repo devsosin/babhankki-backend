@@ -13,7 +13,7 @@ pub async fn delete_group(
         r"
         WITH GroupExists AS (
             SELECT id, user_id
-            FROM tb_matching_queue
+            FROM tb_group
             WHERE matching_id = $2
         ),
         AuthorityCheck AS (
@@ -23,11 +23,11 @@ pub async fn delete_group(
             -- 관리자 권한도 삭제 가능..
         ),
         DeleteMatchingGroup AS (
-            DELETE FROM tb_matching_queue
-            WHERE macthing_id = $2 AND user_id = $1
+            DELETE FROM tb_group
+            WHERE matching_id = $2 AND user_id = $1
                 AND EXISTS (SELECT id FROM AuthorityCheck) = true
             RETURNING id
-        ),
+        )
         SELECT 
             EXISTS (SELECT 1 FROM GroupExists) AS is_exist,
             EXISTS (SELECT 1 FROM AuthorityCheck) AS is_authorized,

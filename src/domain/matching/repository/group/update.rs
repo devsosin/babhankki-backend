@@ -13,7 +13,7 @@ pub async fn update_group(
         r"
         WITH GroupExists AS (
             SELECT id, participated_at
-            FROM tb_matching_group
+            FROM tb_group
             WHERE matching_id = $2 AND user_id = $1 
                 AND participated_at IS NOT NULL
         ),
