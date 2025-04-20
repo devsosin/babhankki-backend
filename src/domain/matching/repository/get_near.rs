@@ -13,10 +13,11 @@ pub async fn get_near_matching(
     // 상세 조회 (식당, 채팅)
     let matching = sqlx::query_as::<_, NearMatchingResult>(
         r#"SELECT m.id as id, m.status as status, m.target_dt as target_dt,
-        r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
+        r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, 
+        r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
         c.id as chat_id, c.created_at as chat_created_at
         FROM tb_matching m
-        JOIN tb_matching_group g ON m.id = g.matching_id AND g.user_id = $1
+        JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
         LEFT JOIN tb_restaurant r ON m.restaurant_id = r.id
         LEFT JOIN tb_chatroom c ON c.matching_id = m.id
         WHERE m.target_dt >= CURRENT_DATE
