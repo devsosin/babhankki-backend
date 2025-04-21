@@ -24,16 +24,11 @@ where
         )
         .await
     {
-        Ok(ids) => {
-            let target_ids = ids
-                .iter()
-                .map(|i| i.to_string())
-                .collect::<Vec<String>>()
-                .join(", ");
-            tracing::info!("Created: {}", target_ids);
+        Ok(id) => {
+            tracing::info!("Created: {}", id);
             (
                 StatusCode::CREATED,
-                Json(json!({"message": "신규 유저 관심사 생성 완료", "user_interest_ids": target_ids})),
+                Json(json!({"message": "신규 유저 관심사 생성 완료", "user_interest_id": id})),
             )
                 .into_response()
         }

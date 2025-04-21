@@ -48,7 +48,7 @@ pub trait InterestUsecase: Send + Sync {
         &self,
         user_id: i64,
         interest_ids: &Vec<i32>,
-    ) -> Result<Vec<i64>, Arc<CustomError>>;
+    ) -> Result<i64, Arc<CustomError>>;
     async fn read_user_interests(
         &self,
         user_id: i64,
@@ -110,7 +110,7 @@ where
         &self,
         user_id: i64,
         interest_ids: &Vec<i32>,
-    ) -> Result<Vec<i64>, Arc<CustomError>> {
+    ) -> Result<i64, Arc<CustomError>> {
         self.repository
             .save_user_interests(user_id, interest_ids)
             .await

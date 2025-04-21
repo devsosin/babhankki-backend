@@ -8,13 +8,13 @@ pub async fn save_answers(
     transaction: &mut Transaction<'_, Postgres>,
     test_id: i64,
     answers: Vec<PersonalAnswer>,
-) -> Result<Vec<i64>, Arc<CustomError>> {
+) -> Result<i64, Arc<CustomError>> {
     let mut param_vec: Vec<String> = Vec::new();
 
-    let mut index = 1;
+    let mut index = 0;
 
-    for i in 0..answers.len() {
-        let target_idx = index + i * 2 + 1;
+    for _ in 0..answers.len() {
+        let target_idx = index + 2;
         index = target_idx;
         param_vec.push(format!("($1, ${}, ${})", target_idx, target_idx + 1));
     }

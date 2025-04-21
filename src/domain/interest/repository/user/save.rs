@@ -8,22 +8,22 @@ pub async fn save_user_interest(
     pool: &PgPool,
     user_id: i64,
     interest_ids: &Vec<i32>,
-) -> Result<Vec<i64>, Arc<CustomError>> {
+) -> Result<i64, Arc<CustomError>> {
     let result = sqlx::query(
         "
         WITH DeleteOriginalInterests AS (
             DELETE FROM tb_user_interest
             WHERE user_id = $1
         )
-        INSERT INTO tb_user_interest (user_id, interest_id) 
-            SELECT ($1, id)
+        INSERT INTO tb_user_interest(user_id, interest_id) 
+            SELECT $1, id
             FROM tb_interest
             WHERE id = ANY($2)
             RETURNING id;
     ",
     )
     .bind(user_id)
-    .bind(interest_ids)
+    .bind(&interest_ids[..])
     .fetch_one(pool)
     .await
     .map_err(|e| {

@@ -54,7 +54,7 @@ pub trait InterestRepository: Send + Sync {
         &self,
         user_id: i64,
         interest_ids: &Vec<i32>,
-    ) -> Result<Vec<i64>, Arc<CustomError>>;
+    ) -> Result<i64, Arc<CustomError>>;
     async fn get_user_interests(
         &self,
         user_id: i64,
@@ -103,7 +103,7 @@ impl InterestRepository for InterestRepoImpl {
         &self,
         user_id: i64,
         interest_ids: &Vec<i32>,
-    ) -> Result<Vec<i64>, Arc<CustomError>> {
+    ) -> Result<i64, Arc<CustomError>> {
         save_user_interest(&self.pool, user_id, interest_ids).await
     }
 
