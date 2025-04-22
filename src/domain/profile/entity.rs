@@ -8,19 +8,27 @@ pub struct Profile {
     nickname: String,
     regions: String,
     image_key: Option<String>,
-    mbti: Option<String>,
+    proof_key: String,
+    mbti: String,
     score: i32,
 }
 
 impl Profile {
-    pub fn new(user_id: i64, nickname: String, regions: String) -> Self {
+    pub fn new(
+        user_id: i64,
+        nickname: String,
+        regions: String,
+        mbti: String,
+        proof_key: String,
+    ) -> Self {
         Self {
             user_id,
             nickname,
             regions,
             image_key: None, // DefaultImage
-            mbti: None,
-            score: 50, // 50 ?
+            proof_key,
+            mbti: mbti,
+            score: 50,
         }
     }
 
@@ -40,7 +48,11 @@ impl Profile {
         &self.image_key
     }
 
-    pub fn get_mbti(&self) -> &Option<String> {
+    pub fn get_proof_key(&self) -> &str {
+        &self.proof_key
+    }
+
+    pub fn get_mbti(&self) -> &str {
         &self.mbti
     }
 

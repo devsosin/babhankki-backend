@@ -6,16 +6,17 @@ use crate::{domain::profile::entity::Profile, global::errors::CustomError};
 
 pub async fn save_profile(pool: &PgPool, profile: Profile) -> Result<(), Arc<CustomError>> {
     let _ = sqlx::query(
-        "INSERT INTO tb_profile (user_id, nickname, regions, image_key, mbti, score) 
-            VALUES ($1, $2, $3, $4, $5)
+        "INSERT INTO tb_profile (user_id, nickname, regions, image_key, proof_key, mbti, score) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
             ON CONFLICT (nickname) DO NOTHING
-            RETURNING id;
+            RETURNING user_id;
     ",
     )
     .bind(profile.get_user_id())
     .bind(profile.get_nickname())
     .bind(profile.get_regions())
     .bind(profile.get_image_key())
+    .bind(profile.get_proof_key())
     .bind(profile.get_mbti())
     .bind(profile.get_score())
     .fetch_one(pool)
@@ -32,6 +33,5 @@ pub async fn save_profile(pool: &PgPool, profile: Profile) -> Result<(), Arc<Cus
         Arc::new(err)
     })?;
 
-    // let id = result.get("id");
     Ok(())
 }

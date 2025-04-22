@@ -9,11 +9,19 @@ use crate::{
 pub struct NewProfile {
     nickname: String,
     regions: String,
+    mbti: String,
+    proof_key: String,
 }
 
 impl NewProfile {
     pub fn to_entity(&self, user_id: i64) -> Profile {
-        Profile::new(user_id, self.nickname.to_string(), self.regions.to_string())
+        Profile::new(
+            user_id,
+            self.nickname.to_string(),
+            self.regions.to_string(),
+            self.mbti.to_string(),
+            self.proof_key.to_string(),
+        )
     }
 
     pub fn get_nickname(&self) -> &str {
