@@ -55,6 +55,10 @@ impl User {
         self.access_token = access_token;
         self
     }
+    pub fn is_admin(mut self, is_admin: bool) -> Self {
+        self.is_active = is_admin;
+        self
+    }
 
     pub fn build(self) -> Self {
         Self {
@@ -103,7 +107,7 @@ impl User {
         &self.updated_at
     }
 
-    pub fn to_info(&self, is_signup: bool) -> UserInfo {
+    pub fn to_info(&self, has_profile: bool) -> UserInfo {
         UserInfo::new(
             self.id.unwrap(),
             self.username.to_string(),
@@ -111,7 +115,7 @@ impl User {
             self.login_type.parse().unwrap(),
             self.phone.clone(),
             self.is_admin,
-            is_signup,
+            has_profile,
         )
     }
 }

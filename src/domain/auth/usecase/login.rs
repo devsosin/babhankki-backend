@@ -68,7 +68,7 @@ where
     U: SaveUserRepo,
 {
     let result = login_repo.get_by_username(login_info.get_username()).await;
-    let mut is_signup = false;
+    let mut has_profile = false;
     let user;
     if let Err(e) = result {
         user = match login_info.get_login_type() {
@@ -78,12 +78,13 @@ where
                 let oauth_user = login_info.to_entity(hashed);
 
                 let new_id = save_repo.save_user(oauth_user.clone()).await?;
-                is_signup = true;
                 Ok(oauth_user.id(new_id).build())
             }
         }?;
     } else {
-        user = result.unwrap();
+        let user_result = result.unwrap();
+        user = user_result.to_user();
+        has_profile = user_result.get_has_profile();
     }
 
     // 비밀번호 체크
@@ -93,5 +94,5 @@ where
         )));
     }
 
-    Ok(user.to_info(is_signup))
+    Ok(user.to_info(has_profile))
 }
