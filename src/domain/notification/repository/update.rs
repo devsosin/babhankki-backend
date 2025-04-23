@@ -28,7 +28,7 @@ pub async fn update_notification(
             RETURNING id
         )
         SELECT 
-            EXISTS (SELECT 1 FROM BookExists) AS is_exist,
+            EXISTS (SELECT 1 FROM NotificationExists) AS is_exist,
             EXISTS (SELECT 1 FROM AuthorityCheck) AS is_authorized,
             false AS is_duplicated,
             (SELECT COUNT(*) FROM UpdateBook) AS update_count;
@@ -39,7 +39,7 @@ pub async fn update_notification(
     .fetch_one(pool)
     .await
     .map_err(|e| {
-        let err_msg = format!("Error(Update {}): {:?}", notification_id, e);
+        let err_msg = format!("Error(UpdateNotification {}): {:?}", notification_id, e);
         tracing::error!("{}", err_msg);
 
         let err = match e {

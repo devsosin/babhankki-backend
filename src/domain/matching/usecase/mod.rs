@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use chrono::{NaiveTime, Utc};
+use chrono::{FixedOffset, NaiveTime, Utc};
 
 use crate::global::errors::CustomError;
 
@@ -154,11 +154,16 @@ where
     }
 
     async fn get_nearby_matching(&self, user_id: i64) -> Result<MatchingDetail, Arc<CustomError>> {
+        const SEOUL_GMT: i32 = 9 * 60 * 60;
+
         let matching_result = self.repository.get_near_matching(user_id).await?;
-        // 해당 날짜 해당 시간 전까지 채팅방 공개 X -> 이건 어차피 백오피스에서 생성을 당일날 진행할 것으로 예상
-        // 만약 다음날 조회..한다면?은 안될듯 어차피 target_dt보다 현재 날짜 우선
         let mut chatroom = matching_result.get_chatroom();
-        if Utc::now().time() < NaiveTime::from_hms_milli_opt(6, 30, 0, 1_000).unwrap() {
+
+        if Utc::now()
+            .with_timezone(&FixedOffset::east_opt(SEOUL_GMT).unwrap())
+            .time()
+            < NaiveTime::from_hms_milli_opt(18, 30, 0, 0).unwrap()
+        {
             chatroom = None;
         }
 

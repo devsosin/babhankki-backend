@@ -56,7 +56,7 @@ impl User {
         self
     }
     pub fn is_admin(mut self, is_admin: bool) -> Self {
-        self.is_active = is_admin;
+        self.is_admin = is_admin;
         self
     }
 
