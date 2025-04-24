@@ -30,10 +30,13 @@ impl UserResult {
             self.username.to_string(),
             self.password.to_string(),
             self.email.to_string(),
+            self.phone.to_owned(),
+            None,
+            None,
+            None,
             self.login_type.to_string(),
         )
         .id(self.id)
-        .phone(self.phone.to_owned())
         .is_admin(self.is_admin)
         .build()
     }

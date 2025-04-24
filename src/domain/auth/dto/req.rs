@@ -1,3 +1,4 @@
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{auth::constants::login::LoginType, user::entity::User};
@@ -8,26 +9,14 @@ pub struct LoginInfo {
     password: String,
     login_type: LoginType,
     email: Option<String>,
+    phone: Option<String>,
+    name: Option<String>,
+    birth: Option<NaiveDate>,
+    gender: Option<bool>,
     access_token: Option<String>,
 }
 
 impl LoginInfo {
-    pub fn new(
-        username: String,
-        password: String,
-        login_type: LoginType,
-        email: Option<String>,
-        access_token: Option<String>,
-    ) -> Self {
-        Self {
-            username,
-            password,
-            login_type,
-            email,
-            access_token,
-        }
-    }
-
     pub fn get_login_type(&self) -> &LoginType {
         &self.login_type
     }
@@ -53,6 +42,10 @@ impl LoginInfo {
             self.username.to_string(),
             hashed_password,
             self.email.as_ref().unwrap().to_string(),
+            self.phone.clone(),
+            self.name.clone(),
+            self.birth,
+            self.gender,
             self.login_type.to_string(),
         )
     }

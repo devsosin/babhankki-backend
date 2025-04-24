@@ -1,4 +1,4 @@
-use chrono::NaiveDateTime;
+use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 
 use crate::global::constants::FieldUpdate;
@@ -16,6 +16,10 @@ pub struct User {
     email: String,
     phone: Option<String>,
 
+    name: Option<String>,
+    birth: Option<NaiveDate>,
+    gender: Option<bool>,
+
     is_active: bool,
     is_admin: bool,
 
@@ -24,7 +28,19 @@ pub struct User {
 }
 
 impl User {
-    pub fn new(username: String, password: String, email: String, login_type: String) -> Self {
+    pub fn new(
+        username: String,
+        password: String,
+
+        email: String,
+        phone: Option<String>,
+
+        name: Option<String>,
+        birth: Option<NaiveDate>,
+        gender: Option<bool>,
+
+        login_type: String,
+    ) -> Self {
         Self {
             id: None,
             login_type,
@@ -33,7 +49,11 @@ impl User {
             access_token: None,
 
             email,
-            phone: None,
+            phone,
+
+            name,
+            birth,
+            gender,
 
             is_active: true,
             is_admin: false,
@@ -71,6 +91,10 @@ impl User {
             email: self.email,
             phone: self.phone,
 
+            name: self.name,
+            birth: self.birth,
+            gender: self.gender,
+
             is_active: self.is_active,
             is_admin: self.is_admin,
 
@@ -96,6 +120,15 @@ impl User {
     }
     pub fn get_email(&self) -> &str {
         &self.email
+    }
+    pub fn get_name(&self) -> &Option<String> {
+        &self.name
+    }
+    pub fn get_birth(&self) -> &Option<NaiveDate> {
+        &self.birth
+    }
+    pub fn get_gender(&self) -> &Option<bool> {
+        &self.gender
     }
     pub fn get_access_token(&self) -> &Option<String> {
         &self.access_token
