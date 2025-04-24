@@ -38,6 +38,7 @@ pub mod domain {
     pub mod personal;
     pub mod profile;
     pub mod push;
+    pub mod report;
     pub mod restaurant;
     pub mod review;
     pub mod user;
@@ -64,7 +65,8 @@ use crate::domain::{
     matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     personal::route::get_router as personal_router, profile::route::get_router as profile_router,
-    restaurant::route::get_router as restaurant_router, review::route::get_router as review_router,
+    report::route::get_router as report_router, restaurant::route::get_router as restaurant_router,
+    review::route::get_router as review_router,
 };
 
 pub type SharedTokenManager = Arc<Mutex<TokenManager>>;
@@ -109,6 +111,7 @@ async fn main() {
     let review_router = review_router(&pool);
     let chat_router = chat_router(&pool);
     let interest_router = interest_router(&pool);
+    let report_router = report_router(&pool);
 
     // public router
     let public_router = Router::new().nest("/auth", auth_router);
@@ -126,11 +129,12 @@ async fn main() {
         .nest("/personal", personal_router)
         .nest("/chat", chat_router)
         .nest("/interest", interest_router)
+        .nest("/report", report_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))
         .layer(Extension(shared_token_manager));
 
     let cors = CorsLayer::new()
-        .allow_origin(AllowOrigin::exact("http://localhost:3000".parse().unwrap())) // Replace with your frontend origin
+        .allow_origin(AllowOrigin::exact("http://localhost".parse().unwrap())) // Replace with your frontend origin
         .allow_methods([
             Method::GET,
             Method::POST,
