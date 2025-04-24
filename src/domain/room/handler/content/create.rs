@@ -5,7 +5,7 @@ use hyper::StatusCode;
 use serde_json::json;
 
 use crate::{
-    domain::chat::{dto::message::request::NewMessage, usecase::ChatUsecase},
+    domain::room::{dto::message::request::NewMessage, usecase::ChatUsecase},
     global::errors::CustomError,
     middleware::auth::AuthInfo,
 };

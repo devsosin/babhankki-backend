@@ -29,7 +29,6 @@ pub mod middleware;
 pub mod domain {
     pub mod auth;
     pub mod banner;
-    pub mod chat;
     pub mod content;
     pub mod image;
     pub mod interest;
@@ -41,6 +40,7 @@ pub mod domain {
     pub mod report;
     pub mod restaurant;
     pub mod review;
+    pub mod room;
     pub mod user;
 }
 
@@ -60,13 +60,12 @@ use middleware::auth::verify;
 
 use crate::domain::{
     auth::route::get_router as auth_router, banner::route::get_router as banner_router,
-    chat::route::get_router as chat_router, content::route::get_router as content_router,
-    image::route::get_router as image_router, interest::route::get_router as interest_router,
-    matching::route::get_router as matching_router,
+    content::route::get_router as content_router, image::route::get_router as image_router,
+    interest::route::get_router as interest_router, matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     personal::route::get_router as personal_router, profile::route::get_router as profile_router,
     report::route::get_router as report_router, restaurant::route::get_router as restaurant_router,
-    review::route::get_router as review_router,
+    review::route::get_router as review_router, room::route::get_router as room_router,
 };
 
 pub type SharedTokenManager = Arc<Mutex<TokenManager>>;
@@ -109,7 +108,7 @@ async fn main() {
     let personal_router = personal_router(&pool);
     let matching_router = matching_router(&pool);
     let review_router = review_router(&pool);
-    let chat_router = chat_router(&pool);
+    let room_router = room_router(&pool);
     let interest_router = interest_router(&pool);
     let report_router = report_router(&pool);
 
@@ -127,7 +126,7 @@ async fn main() {
         .nest("/matching", matching_router)
         .nest("/review", review_router)
         .nest("/personal", personal_router)
-        .nest("/chat", chat_router)
+        .nest("/room", room_router)
         .nest("/interest", interest_router)
         .nest("/report", report_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))

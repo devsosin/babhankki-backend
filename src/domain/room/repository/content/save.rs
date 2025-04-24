@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{domain::chat::entity::ChatMessage, global::errors::CustomError};
+use crate::{domain::room::entity::ChatMessage, global::errors::CustomError};
 
 #[derive(Debug, sqlx::FromRow)]
 struct InsertMessage {

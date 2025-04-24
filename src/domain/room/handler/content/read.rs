@@ -3,21 +3,21 @@ use std::sync::Arc;
 use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
 use serde_json::json;
 
-use crate::{domain::chat::usecase::ChatUsecase, middleware::auth::AuthInfo};
+use crate::{domain::room::usecase::ChatUsecase, middleware::auth::AuthInfo};
 
-pub async fn delete_message<T>(
+pub async fn read_messages<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(message_id): Path<i64>,
+    Path(chatroom_id): Path<i32>,
 ) -> impl IntoResponse
 where
     T: ChatUsecase,
 {
     match usecase
-        .delete_message(auth_info.get_user_id(), message_id)
+        .read_messages(auth_info.get_user_id(), chatroom_id)
         .await
     {
-        Ok(_) => (StatusCode::OK, Json(json!({"message": "성공"}))).into_response(),
+        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

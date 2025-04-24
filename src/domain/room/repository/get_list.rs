@@ -2,10 +2,10 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{domain::chat::entity::ChatRoom, global::errors::CustomError};
+use crate::{domain::room::entity::Room, global::errors::CustomError};
 
-pub async fn get_chatrooms(pool: &PgPool) -> Result<Vec<ChatRoom>, Arc<CustomError>> {
-    let rows = sqlx::query_as::<_, ChatRoom>(
+pub async fn get_chatrooms(pool: &PgPool) -> Result<Vec<Room>, Arc<CustomError>> {
+    let rows = sqlx::query_as::<_, Room>(
         "SELECT * FROM tb_chatroom WHERE created_at::date >= CURRENT_DATE",
     )
     .fetch_all(pool)

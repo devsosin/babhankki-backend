@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::PgPool;
 
-use crate::{domain::chat::dto::message::response::MessageResponse, global::errors::CustomError};
+use crate::{domain::room::dto::message::response::MessageResponse, global::errors::CustomError};
 
 pub async fn get_messages(
     pool: &PgPool,
