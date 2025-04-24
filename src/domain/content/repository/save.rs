@@ -6,12 +6,13 @@ use crate::{domain::content::entity::Content, global::errors::CustomError};
 
 pub async fn save_content(pool: &PgPool, content: Content) -> Result<i32, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_content (question) 
-            VALUES ($1)
+        "INSERT INTO tb_content (content_type, question) 
+            VALUES ($1, $2)
             ON CONFLICT (question) DO NOTHING
             RETURNING id;
     ",
     )
+    .bind(content.get_content_type())
     .bind(content.get_question())
     .fetch_one(pool)
     .await
