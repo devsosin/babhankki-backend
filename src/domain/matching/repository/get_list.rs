@@ -15,10 +15,11 @@ pub async fn get_matchings_with_month(
         r#"
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
         r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
-        true as is_participated
+        true as is_participated,
+        '[]' as particpants
         FROM tb_matching m
-        JOIN tb_restaurant r ON r.id = m.restaurant_id 
-        JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
+            JOIN tb_restaurant r ON r.id = m.restaurant_id 
+            JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
         WHERE to_char(m.target_dt, 'YYYY-MM') = $2
         ORDER BY m.target_dt
         "#,
@@ -51,10 +52,12 @@ pub async fn get_matchings(
         r#"
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
             r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
-            COALESCE(BOOL_OR(g.user_id = $1), false) as is_participated
+            COALESCE(BOOL_OR(g.user_id = $1), false) as is_participated,
+            COALESCE(array_agg(p.mbti) FILTER (WHERE p.mbti IS NOT NULL), ARRAY[]::text[]) as participants
         FROM tb_matching m
             JOIN tb_restaurant r ON r.id = m.restaurant_id 
             LEFT JOIN tb_group g ON m.id = g.matching_id
+            LEFT JOIN tb_profile p ON g.user_id = p.user_id
         WHERE m.target_dt >= NOW() 
         GROUP BY m.id, r.id
         ORDER BY m.id

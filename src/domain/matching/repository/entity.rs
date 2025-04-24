@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::matching::dto::{
     group::response::GroupMemberResponse,
-    response::{ChatRoom, MatchingReview, Restaurant},
+    response::{MatchingResponse, MatchingReview, Restaurant},
 };
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
@@ -20,21 +20,10 @@ pub struct MatchingResult {
     rst_region: String,
 
     is_participated: bool,
+    participants: Vec<String>,
 }
 
 impl MatchingResult {
-    pub fn get_id(&self) -> i32 {
-        self.id
-    }
-
-    pub fn get_status(&self) -> &str {
-        &self.status
-    }
-
-    pub fn get_target_dt(&self) -> NaiveDate {
-        self.target_dt
-    }
-
     pub fn get_restaurant(&self) -> Restaurant {
         Restaurant::new(
             self.rst_id,
@@ -46,8 +35,15 @@ impl MatchingResult {
         )
     }
 
-    pub fn is_participated(&self) -> bool {
-        self.is_participated
+    pub fn to_response(&self) -> MatchingResponse {
+        MatchingResponse::from_matching(
+            self.id as i64,
+            &self.status,
+            self.target_dt,
+            self.is_participated,
+            self.get_restaurant(),
+            self.participants.to_owned(),
+        )
     }
 }
 
@@ -63,9 +59,6 @@ pub struct NearMatchingResult {
     rst_image_key: Option<String>,
     rst_city: Option<String>,
     rst_region: Option<String>,
-
-    chat_id: Option<i32>,
-    chat_created_at: Option<NaiveDateTime>,
 }
 
 impl NearMatchingResult {
@@ -92,14 +85,6 @@ impl NearMatchingResult {
                 self.rst_region.as_ref().unwrap().to_string(),
             ));
         };
-        None
-    }
-
-    pub fn get_chatroom(&self) -> Option<ChatRoom> {
-        if let Some(chat_id) = self.chat_id {
-            return Some(ChatRoom::new(chat_id, self.chat_created_at.unwrap()));
-        }
-
         None
     }
 }

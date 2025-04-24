@@ -12,6 +12,7 @@ pub struct MatchingResponse {
     target_dt: NaiveDate,
     is_participated: bool,
     restaurant: Restaurant,
+    participants: Vec<String>,
 }
 
 impl MatchingResponse {
@@ -21,6 +22,7 @@ impl MatchingResponse {
         target_dt: NaiveDate,
         is_participated: bool,
         restaurant: Restaurant,
+        participants: Vec<String>,
     ) -> Self {
         Self {
             id,
@@ -28,6 +30,7 @@ impl MatchingResponse {
             target_dt,
             is_participated,
             restaurant,
+            participants,
         }
     }
 }
@@ -74,8 +77,11 @@ impl MatchingDetail {
     }
 }
 
+// status 다시 정의
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub enum MatchingStatus {
+    // 확정 전
+    WAIT,
     // 매칭 없음
     NONE,
     // 사전 채팅방 생성
@@ -91,6 +97,7 @@ impl FromStr for MatchingStatus {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
+            "wait" => Ok(MatchingStatus::WAIT),
             "preopen" => Ok(MatchingStatus::PREOPEN),
             "open" => Ok(MatchingStatus::OPEN),
             "finish" => Ok(MatchingStatus::FINISH),

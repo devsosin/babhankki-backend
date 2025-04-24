@@ -77,15 +77,7 @@ where
             .await
             .unwrap()
             .iter()
-            .map(|m| {
-                MatchingResponse::from_matching(
-                    m.get_id() as i64,
-                    m.get_status(),
-                    m.get_target_dt(),
-                    m.is_participated(),
-                    m.get_restaurant(),
-                )
-            })
+            .map(|m| m.to_response())
             .collect::<Vec<MatchingResponse>>();
 
         // 결과값 정렬 되는지 확인
@@ -157,22 +149,22 @@ where
         const SEOUL_GMT: i32 = 9 * 60 * 60;
 
         let matching_result = self.repository.get_near_matching(user_id).await?;
-        let mut chatroom = matching_result.get_chatroom();
+        // let mut chatroom = matching_result.get_chatroom();
 
-        if Utc::now()
-            .with_timezone(&FixedOffset::east_opt(SEOUL_GMT).unwrap())
-            .time()
-            < NaiveTime::from_hms_milli_opt(18, 30, 0, 0).unwrap()
-        {
-            chatroom = None;
-        }
+        // if Utc::now()
+        //     .with_timezone(&FixedOffset::east_opt(SEOUL_GMT).unwrap())
+        //     .time()
+        //     < NaiveTime::from_hms_milli_opt(18, 30, 0, 0).unwrap()
+        // {
+        //     chatroom = None;
+        // }
 
         return Ok(MatchingDetail::from_matching(
             matching_result.get_id() as i64,
             matching_result.get_status(),
             matching_result.get_target_dt(),
             matching_result.get_restaurant(),
-            chatroom,
+            None,
             None,
         ));
     }
@@ -187,15 +179,7 @@ where
             .await
             .unwrap()
             .iter()
-            .map(|m| {
-                MatchingResponse::from_matching(
-                    m.get_id() as i64,
-                    m.get_status(),
-                    m.get_target_dt(),
-                    m.is_participated(),
-                    m.get_restaurant(),
-                )
-            })
+            .map(|m| m.to_response())
             .collect::<Vec<MatchingResponse>>();
 
         Ok(matchings)
