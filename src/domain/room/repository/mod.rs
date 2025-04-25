@@ -1,4 +1,6 @@
-use get_list::get_chatrooms;
+use content::save::save_room_content;
+use entity::RoomResult;
+use get_list::get_rooms;
 // use message::{delete::delete_message, get_list::get_messages, save::save_message};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -6,18 +8,16 @@ use std::sync::Arc;
 mod content {
     // pub mod delete;
     // pub mod get_list;
-    // pub mod save;
+    pub mod save;
 }
 
+mod entity;
 mod get_list;
 mod save;
 
-use super::{
-    dto::content::response::MessageResponse,
-    entity::{Room, RoomContent},
-};
+use super::entity::{Room, RoomContent};
 use crate::global::errors::CustomError;
-use save::save_chatrooms;
+use save::save_content_rooms;
 
 pub struct RoomRepoImpl {
     pool: Arc<PgPool>,
@@ -26,8 +26,10 @@ pub struct RoomRepoImpl {
 // pagination struct
 
 pub trait RoomRepository: Send + Sync {
-    async fn save_chatrooms(&self) -> Result<i32, Arc<CustomError>>;
-    async fn get_chatrooms(&self) -> Result<Vec<Room>, Arc<CustomError>>;
+    async fn save_content_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
+    async fn get_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>>;
+
+    async fn save_room_content(&self, room_content: RoomContent) -> Result<i64, Arc<CustomError>>;
 }
 
 impl RoomRepoImpl {
@@ -37,11 +39,15 @@ impl RoomRepoImpl {
 }
 
 impl RoomRepository for RoomRepoImpl {
-    async fn save_chatrooms(&self) -> Result<i32, Arc<CustomError>> {
-        save_chatrooms(&self.pool).await
+    async fn save_content_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>> {
+        save_content_rooms(&self.pool).await
     }
 
-    async fn get_chatrooms(&self) -> Result<Vec<Room>, Arc<CustomError>> {
-        get_chatrooms(&self.pool).await
+    async fn get_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>> {
+        get_rooms(&self.pool).await
+    }
+
+    async fn save_room_content(&self, room_content: RoomContent) -> Result<i64, Arc<CustomError>> {
+        save_room_content(&self.pool, room_content).await
     }
 }

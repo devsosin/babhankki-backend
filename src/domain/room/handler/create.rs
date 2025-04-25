@@ -10,7 +10,6 @@ use crate::{
 pub async fn create_content_rooms<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    // matching_id, room contents 전달, (룸 컨텐츠는 1시간마다 전달?)
 ) -> impl IntoResponse
 where
     T: RoomUsecase,
@@ -20,17 +19,17 @@ where
     }
 
     match usecase.create_rooms().await {
-        Ok(id) => {
-            // let target_ids = ids
-            //     .iter()
-            //     .map(|i| i.to_string())
-            //     .collect::<Vec<String>>()
-            //     .join(", ");
+        Ok(ids) => {
+            let target_ids = ids
+                .iter()
+                .map(|i| i.to_string())
+                .collect::<Vec<String>>()
+                .join(", ");
 
-            tracing::info!("Created: {}", &id);
+            tracing::info!("Created: {}", &target_ids);
             (
                 StatusCode::CREATED,
-                Json(json!({"message": "신규 채팅방들 생성 완료", "chatroom_ids": id})),
+                Json(json!({"message": "신규 컨텐츠룸 생성 완료", "room_ids": target_ids})),
             )
                 .into_response()
         }
@@ -40,3 +39,5 @@ where
         }
     }
 }
+
+// multi create room_contents

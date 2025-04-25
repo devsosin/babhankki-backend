@@ -18,7 +18,7 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
-    match usecase.read_chatrooms().await {
+    match usecase.read_rooms().await {
         Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
         Err(err) => err.as_ref().into_response(),
     }

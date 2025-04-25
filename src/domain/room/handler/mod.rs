@@ -4,10 +4,11 @@ use axum::{
     Extension, Router,
     routing::{delete, get, post},
 };
+use content::create::create_room_content;
 use sqlx::PgPool;
 
 mod content {
-    // pub mod create;
+    pub mod create;
     // pub mod delete;
     // pub mod read;
 }
@@ -25,7 +26,10 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
     let repository = RoomRepoImpl::new(pool.clone());
     let usecase = RoomUsecaseImpl::new(repository);
 
-    let content_router = Router::new();
+    let content_router = Router::new().route(
+        "/",
+        post(create_room_content::<RoomUsecaseImpl<RoomRepoImpl>>),
+    );
 
     let answer_router = Router::new();
 
@@ -41,7 +45,7 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
 
     Router::new()
         .merge(room_router)
-        .nest("/{room_id}", content_router)
+        .nest("/{room_id}/content", content_router)
         .nest("/answer", answer_router)
         .layer(Extension(Arc::new(usecase)))
 }

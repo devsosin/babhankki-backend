@@ -1,24 +1,10 @@
 use std::sync::Arc;
 
-use serde_json::Value;
-use sqlx::{PgPool, Row, postgres::PgRow};
+use sqlx::PgPool;
 
-use crate::{domain::interest::dto::response::Interest, global::errors::CustomError};
+use crate::global::errors::CustomError;
 
 use super::entity::InterestResult;
-
-impl<'r> sqlx::FromRow<'r, PgRow> for InterestResult {
-    fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {
-        let category_id: i32 = row.try_get("category_id")?;
-        let category_name: String = row.try_get("category_name")?;
-        let interests_json: Value = row.try_get("interests")?;
-
-        let interests: Vec<Interest> =
-            serde_json::from_value(interests_json).map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
-
-        Ok(Self::new(category_id, category_name, interests))
-    }
-}
 
 pub async fn get_interests(
     pool: &PgPool,
