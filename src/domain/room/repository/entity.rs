@@ -3,7 +3,9 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::domain::room::dto::response::RoomResponse;
+use crate::domain::room::dto::{
+    question::response::ContentInfo, response::RoomResponse, secret::response::SecretResponse,
+};
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct RoomResult {
@@ -37,10 +39,37 @@ impl RoomResult {
     }
 }
 
-// impl<'r> sqlx::FromRow<'r, PgRow> for RoomResult {
+#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
+pub struct QuestionResult {
+    id: i64,
+    content_id: i32,
+    content_type: String,
+    question: String,
+}
+
+impl QuestionResult {
+    pub fn to_response(&self) -> ContentInfo {
+        ContentInfo::new(self.content_id, self.question.to_string())
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
+pub struct SecretResult {
+    id: i64,
+    content_id: i32,
+    content_type: String,
+    question: String,
+}
+
+impl SecretResult {
+    pub fn to_response(&self) -> SecretResponse {
+        SecretResponse::new(self.id, self.content_id, self.question.to_string())
+    }
+}
+// impl<'r> sqlx::FromRow<'r, PgRow> for QuestionResult {
 //     fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {
-//         let id: i32 = row.try_get("id")?;
-//         let matching_id: i32 = row.try_get("matching_id")?;
+//         let id: i64 = row.try_get("id")?;
+//         let content: i32 = row.try_get("matching_id")?;
 //         let numbers: String = row.try_get("numbers")?;
 //         let contents_json: Value = row.try_get("contents")?;
 

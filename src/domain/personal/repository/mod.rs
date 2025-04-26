@@ -90,7 +90,14 @@ impl PersonalRepository for PersonalRepoImpl {
         };
         let test_id = save_test(&mut transaction, personal_test).await?;
         save_answers(&mut transaction, test_id, answers).await?;
-        return Ok(test_id);
+
+        transaction.commit().await.map_err(|e| {
+            let err_msg = format!("Error(SaveTest): {:?}", &e);
+            tracing::error!("{}", err_msg);
+            Arc::new(CustomError::DatabaseError(e.into()))
+        })?;
+
+        Ok(test_id)
     }
 
     async fn get_test(&self, user_id: i64) -> Result<PersonalitiesTest, Arc<CustomError>> {

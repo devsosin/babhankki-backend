@@ -3,18 +3,35 @@ use std::sync::Arc;
 use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
 use serde_json::json;
 
-use crate::{domain::room::usecase::ChatUsecase, middleware::auth::AuthInfo};
+use crate::{domain::room::usecase::RoomUsecase, middleware::auth::AuthInfo};
 
-pub async fn read_messages<T>(
+pub async fn read_selso_quiz<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(chatroom_id): Path<i32>,
+    Path((room_id, user_id)): Path<(i32, i64)>,
 ) -> impl IntoResponse
 where
-    T: ChatUsecase,
+    T: RoomUsecase,
 {
     match usecase
-        .read_messages(auth_info.get_user_id(), chatroom_id)
+        .read_selso_quiz(auth_info.get_user_id(), room_id, user_id)
+        .await
+    {
+        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Err(err) => err.as_ref().into_response(),
+    }
+}
+
+pub async fn read_selso_vote<T>(
+    Extension(usecase): Extension<Arc<T>>,
+    Extension(auth_info): Extension<AuthInfo>,
+    Path((_, quiz_id)): Path<(i32, i64)>,
+) -> impl IntoResponse
+where
+    T: RoomUsecase,
+{
+    match usecase
+        .read_selso_vote(auth_info.get_user_id(), quiz_id)
         .await
     {
         Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),

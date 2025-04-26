@@ -3,8 +3,17 @@ use std::sync::Arc;
 use crate::global::errors::CustomError;
 
 use super::{
-    dto::{response::RoomResponse, selso::request::NewSelsoQuiz},
-    entity::Room,
+    dto::{
+        question::{
+            request::NewQuestionVote,
+            response::{QuestionResponse, QuestionVoteResponse},
+        },
+        request::UpdateRoomRequest,
+        response::RoomResponse,
+        secret::{request::NewSecretHeart, response::SecretResponse},
+        selso::request::{NewSelsoQuiz, NewSelsoVote},
+    },
+    entity::{SecretHeart, SelsoQuiz, SelsoVote},
     repository::RoomRepository,
 };
 
@@ -29,6 +38,11 @@ pub trait RoomUsecase: Send + Sync {
     async fn read_rooms(&self) -> Result<Vec<RoomResponse>, Arc<CustomError>>;
     async fn read_room(&self, user_id: i64, room_id: i32)
     -> Result<RoomResponse, Arc<CustomError>>;
+    async fn update_content_room(
+        &self,
+        room_id: i32,
+        update_room_req: &UpdateRoomRequest,
+    ) -> Result<(), Arc<CustomError>>;
 
     async fn create_selso_quiz(
         &self,
@@ -36,6 +50,60 @@ pub trait RoomUsecase: Send + Sync {
         room_id: i32,
         new_selso_quiz: &NewSelsoQuiz,
     ) -> Result<i64, Arc<CustomError>>;
+    async fn update_selso_quiz(&self, user_id: i64, quiz_id: i64) -> Result<(), Arc<CustomError>>;
+    async fn read_selso_quiz(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        target_id: i64,
+    ) -> Result<SelsoQuiz, Arc<CustomError>>;
+
+    async fn create_selso_vote(
+        &self,
+        user_id: i64,
+        quiz_id: i64,
+        new_selso_vote: &NewSelsoVote,
+    ) -> Result<i64, Arc<CustomError>>;
+    async fn read_selso_vote(
+        &self,
+        user_id: i64,
+        quiz_id: i64,
+    ) -> Result<SelsoVote, Arc<CustomError>>;
+
+    async fn read_questions(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<QuestionResponse, Arc<CustomError>>;
+    async fn create_question_vote(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        new_question_vote: &NewQuestionVote,
+    ) -> Result<i64, Arc<CustomError>>;
+    async fn read_question_votes(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<QuestionVoteResponse, Arc<CustomError>>;
+
+    async fn create_secret_heart(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        secret_id: i64,
+        new_secret_heart: &NewSecretHeart,
+    ) -> Result<i64, Arc<CustomError>>;
+    async fn read_secret(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<SecretResponse, Arc<CustomError>>;
+    async fn read_secret_hearts(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
 }
 
 impl<T> RoomUsecase for RoomUsecaseImpl<T>
@@ -68,6 +136,41 @@ where
             .to_reponse())
     }
 
+    async fn update_content_room(
+        &self,
+        room_id: i32,
+        update_room_req: &UpdateRoomRequest,
+    ) -> Result<(), Arc<CustomError>> {
+        match update_room_req.get_content_type() {
+            "question" => {
+                if update_room_req.get_contents().len() > 5 {
+                    return Err(Arc::new(CustomError::ValidationError(
+                        "Invalid contents".to_string(),
+                    )));
+                }
+            }
+            "secret" => {
+                if update_room_req.get_contents().len() > 1 {
+                    return Err(Arc::new(CustomError::ValidationError(
+                        "Invalid contents".to_string(),
+                    )));
+                }
+            }
+            _ => {
+                return Err(Arc::new(CustomError::ValidationError(
+                    "Invalid content type".to_string(),
+                )));
+            }
+        }
+        self.repository
+            .update_content_room(
+                room_id,
+                update_room_req.get_content_type(),
+                &update_room_req.get_content_ids(),
+            )
+            .await
+    }
+
     async fn create_selso_quiz(
         &self,
         user_id: i64,
@@ -77,5 +180,114 @@ where
         self.repository
             .save_selso_quiz(new_selso_quiz.to_entity(room_id, user_id))
             .await
+    }
+
+    async fn update_selso_quiz(&self, user_id: i64, quiz_id: i64) -> Result<(), Arc<CustomError>> {
+        self.repository.update_selso_quiz(user_id, quiz_id).await
+    }
+
+    async fn read_selso_quiz(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        target_id: i64,
+    ) -> Result<SelsoQuiz, Arc<CustomError>> {
+        let mut quiz = self
+            .repository
+            .get_selso_quiz(user_id, room_id, target_id)
+            .await?;
+
+        if user_id != target_id && !quiz.get_is_open().unwrap_or(false) {
+            quiz.set_answer_secret();
+        }
+
+        Ok(quiz)
+    }
+
+    async fn create_selso_vote(
+        &self,
+        user_id: i64,
+        quiz_id: i64,
+        new_selso_vote: &NewSelsoVote,
+    ) -> Result<i64, Arc<CustomError>> {
+        self.repository
+            .save_selso_vote(new_selso_vote.to_entity(quiz_id, user_id))
+            .await
+    }
+
+    async fn read_selso_vote(
+        &self,
+        user_id: i64,
+        quiz_id: i64,
+    ) -> Result<SelsoVote, Arc<CustomError>> {
+        self.repository.get_selso_vote(user_id, quiz_id).await
+    }
+
+    async fn read_questions(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<QuestionResponse, Arc<CustomError>> {
+        let questions = self
+            .repository
+            .get_questions(user_id, room_id)
+            .await?
+            .iter()
+            .map(|q| q.to_response())
+            .collect();
+
+        Ok(QuestionResponse::new(questions))
+    }
+    async fn create_question_vote(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        new_question_vote: &NewQuestionVote,
+    ) -> Result<i64, Arc<CustomError>> {
+        self.repository
+            .save_question_vote(new_question_vote.to_entity(room_id, user_id))
+            .await
+    }
+
+    async fn read_question_votes(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<QuestionVoteResponse, Arc<CustomError>> {
+        let answers = self.repository.get_question_votes(user_id, room_id).await?;
+
+        Ok(QuestionVoteResponse::new(answers))
+    }
+
+    async fn create_secret_heart(
+        &self,
+        user_id: i64,
+        room_id: i32,
+        secret_id: i64,
+        new_secret_heart: &NewSecretHeart,
+    ) -> Result<i64, Arc<CustomError>> {
+        self.repository
+            .save_secret_heart(room_id, new_secret_heart.to_entity(secret_id, user_id))
+            .await
+    }
+
+    async fn read_secret(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<SecretResponse, Arc<CustomError>> {
+        Ok(self
+            .repository
+            .get_secret(user_id, room_id)
+            .await?
+            .to_response())
+    }
+
+    async fn read_secret_hearts(
+        &self,
+        user_id: i64,
+        room_id: i32,
+    ) -> Result<Vec<SecretHeart>, Arc<CustomError>> {
+        self.repository.get_secret_hearts(user_id, room_id).await
     }
 }
