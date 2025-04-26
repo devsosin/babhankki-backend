@@ -2,25 +2,26 @@ use std::sync::Arc;
 
 use sqlx::{PgPool, Row};
 
-use crate::{domain::room::entity::RoomContent, global::errors::CustomError};
+use crate::{domain::room::entity::SelsoQuiz, global::errors::CustomError};
 
-pub async fn save_room_content(
+pub async fn save_selso_quiz(
     pool: &PgPool,
-    room_content: RoomContent,
+    selso_quiz: SelsoQuiz,
 ) -> Result<i64, Arc<CustomError>> {
     let result = sqlx::query(
         r#"
-        INSERT INTO tb_room_content(room_id, content_id) 
-            VALUES ($1, $2)
+        INSERT INTO tb_selso_quiz(room_id, user_id, answer) 
+            VALUES ($1, $2, $3)
             RETURNING id
     "#,
     )
-    .bind(room_content.get_room_id())
-    .bind(room_content.get_content_id())
+    .bind(selso_quiz.get_room_id())
+    .bind(selso_quiz.get_user_id())
+    .bind(selso_quiz.get_answer())
     .fetch_one(pool)
     .await
     .map_err(|e| {
-        let err_msg = format!("Save(RoomContent): {:?}", e);
+        let err_msg = format!("Save(SelsoQuiz): {:?}", e);
         tracing::error!("{}", err_msg);
 
         let err = match e {

@@ -1,22 +1,24 @@
-use content::save::save_room_content;
 use entity::RoomResult;
-use get_list::get_rooms;
+use selso::save::save_selso_quiz;
 // use message::{delete::delete_message, get_list::get_messages, save::save_message};
 use sqlx::PgPool;
 use std::sync::Arc;
 
-mod content {
+mod selso {
     // pub mod delete;
     // pub mod get_list;
     pub mod save;
 }
 
 mod entity;
+mod get_by_id;
 mod get_list;
 mod save;
 
-use super::entity::{Room, RoomContent};
+use super::entity::{Room, SelsoQuiz};
 use crate::global::errors::CustomError;
+use get_by_id::get_room_by_id;
+use get_list::get_rooms;
 use save::save_content_rooms;
 
 pub struct RoomRepoImpl {
@@ -28,8 +30,9 @@ pub struct RoomRepoImpl {
 pub trait RoomRepository: Send + Sync {
     async fn save_content_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
     async fn get_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>>;
+    async fn get_room(&self, user_id: i64, room_id: i32) -> Result<RoomResult, Arc<CustomError>>;
 
-    async fn save_room_content(&self, room_content: RoomContent) -> Result<i64, Arc<CustomError>>;
+    async fn save_selso_quiz(&self, selso_quiz: SelsoQuiz) -> Result<i64, Arc<CustomError>>;
 }
 
 impl RoomRepoImpl {
@@ -47,7 +50,11 @@ impl RoomRepository for RoomRepoImpl {
         get_rooms(&self.pool).await
     }
 
-    async fn save_room_content(&self, room_content: RoomContent) -> Result<i64, Arc<CustomError>> {
-        save_room_content(&self.pool, room_content).await
+    async fn get_room(&self, user_id: i64, room_id: i32) -> Result<RoomResult, Arc<CustomError>> {
+        get_room_by_id(&self.pool, user_id, room_id).await
+    }
+
+    async fn save_selso_quiz(&self, selso_quiz: SelsoQuiz) -> Result<i64, Arc<CustomError>> {
+        save_selso_quiz(&self.pool, selso_quiz).await
     }
 }

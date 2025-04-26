@@ -1,9 +1,9 @@
 mod entity;
 mod dto {
-    pub mod content {
+    pub(super) mod selso {
         pub mod request;
-        pub mod response;
     }
+
     pub(super) mod response;
 }
 mod handler;

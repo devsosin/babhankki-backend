@@ -6,9 +6,8 @@ use crate::global::errors::CustomError;
 
 pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_room (matching_id, numbers)
-            SELECT matching_id, 
-            json_object_agg(user_id, row_num)
+        r#"INSERT INTO tb_room (matching_id, numbers, contents)
+            SELECT matching_id, json_object_agg(user_id, row_num), '{selso}'
             FROM (
                 SELECT 
                     m.id AS matching_id,
@@ -25,12 +24,12 @@ pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomErr
             GROUP BY matching_id
             HAVING COUNT(row_num) > 4 -- 5명 이상인 매칭만 컨텐츠룸 생성
             RETURNING id;
-    ",
+    "#,
     )
     .fetch_all(pool)
     .await
     .map_err(|e| {
-        let err_msg = format!("Error(SaveContentRoom): {:?}", &e);
+        let err_msg = format!("Error(SaveContentRooms): {:?}", &e);
         tracing::error!("{}", err_msg);
 
         let err = match e {

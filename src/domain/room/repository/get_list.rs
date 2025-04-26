@@ -8,14 +8,7 @@ use super::entity::RoomResult;
 
 pub async fn get_rooms(pool: &PgPool) -> Result<Vec<RoomResult>, Arc<CustomError>> {
     let rows = sqlx::query_as::<_, RoomResult>(
-        "
-        SELECT r.*,
-            COALESCE(json_agg(c) FILTER (WHERE c IS NOT NULL), '[]'::json) as contents
-        FROM tb_room r
-            LEFT JOIN tb_room_content rc ON r.id = rc.room_id
-            LEFT JOIN tb_content c ON c.id = rc.content_id
-        WHERE r.created_at::date >= CURRENT_DATE
-        GROUP BY r.id",
+        "SELECT * FROM tb_room WHERE created_at::date >= CURRENT_DATE",
     )
     .fetch_all(pool)
     .await
