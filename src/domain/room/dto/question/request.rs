@@ -1,9 +1,11 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::room::entity::QuestionVote;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewQuestionVote {
+    #[validate(range(min = 1, max = 5))]
     answer: i32,
 }
 

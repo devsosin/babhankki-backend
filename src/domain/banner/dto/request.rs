@@ -1,17 +1,15 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::banner::entity::Banner;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewBanner {
+    #[validate(length(min = 5))]
     image_key: String,
 }
 
 impl NewBanner {
-    pub fn new(image_key: String) -> Self {
-        Self { image_key }
-    }
-
     pub fn to_entity(&self) -> Banner {
         Banner::new(self.image_key.clone())
     }

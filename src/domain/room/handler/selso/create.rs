@@ -2,15 +2,22 @@ use std::sync::Arc;
 
 use axum::{Extension, Json, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::room::{
         dto::selso::request::{NewSelsoQuiz, NewSelsoVote},
         usecase::RoomUsecase,
     },
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateSelsoResponse {
+    selso_quiz_id: i64,
+}
 
 pub async fn create_selso_quiz<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -21,23 +28,31 @@ pub async fn create_selso_quiz<T>(
 where
     T: RoomUsecase,
 {
+    if let Err(e) = new_selso_quiz.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     match usecase
         .create_selso_quiz(auth_info.get_user_id(), room_id, &new_selso_quiz)
         .await
     {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 자기소개 퀴즈 생성 완료", "selso_quiz_id": id})),
-            )
-                .into_response()
+            let response = CreateSelsoResponse { selso_quiz_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
             err.into_response()
         }
     }
+}
+
+#[derive(Serialize)]
+struct CreateVoteResponse {
+    selso_vote_id: i64,
 }
 
 pub async fn create_selso_vote<T>(
@@ -53,11 +68,12 @@ where
         .create_selso_vote(auth_info.get_user_id(), quiz_id, &new_selso_vote)
         .await
     {
-        Ok(id) => (
-            StatusCode::CREATED,
-            Json(json!({"message": "신규 자기소개 퀴즈 투표 완료", "selso_vote_id": id})),
-        )
-            .into_response(),
+        Ok(id) => {
+            let response = CreateVoteResponse { selso_vote_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
+        }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
             err.into_response()

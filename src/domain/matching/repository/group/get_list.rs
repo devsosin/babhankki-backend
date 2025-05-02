@@ -9,6 +9,7 @@ pub async fn get_group_members(
     user_id: i64,
     matching_id: i32,
 ) -> Result<Vec<GroupResult>, Arc<CustomError>> {
+    // 번호 matching에서 체크
     let rows = sqlx::query_as::<_, GroupResult>(
         r#"
             WITH AuthorityCheck AS (

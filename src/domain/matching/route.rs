@@ -1,9 +1,73 @@
 use std::sync::Arc;
 
-use axum::Router;
+use axum::{
+    Extension, Router,
+    routing::{delete, get, post, put},
+};
 
 use sqlx::PgPool;
 
-pub fn get_router(pool: &Arc<PgPool>) -> Router {
-    Router::new().merge(super::handler::get_router(&pool))
+use crate::AppState;
+
+use super::{
+    handler::{
+        create::create_matching,
+        group::{
+            create::create_group, delete::delete_group, read::read_group_members,
+            update::update_group,
+        },
+        read::{read_matching, read_matchings, read_matchings_with_month, read_near_matching},
+    },
+    repository::MatchingRepoImpl,
+    usecase::MatchingUsecaseImpl,
+};
+
+pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
+    let repository = MatchingRepoImpl::new(pool.clone());
+    let usecase = MatchingUsecaseImpl::new(repository);
+
+    let matching_router = Router::new()
+        .route(
+            "/",
+            post(create_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/ym",
+            get(read_matchings_with_month::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/",
+            get(read_matchings::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/{matching_id}",
+            get(read_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/near",
+            get(read_near_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        );
+
+    let group_router = Router::new()
+        .route(
+            "/{matching_id}",
+            post(create_group::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/{matching_id}",
+            delete(delete_group::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/{matching_id}",
+            put(update_group::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/{matching_id}",
+            get(read_group_members::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        );
+
+    Router::new()
+        .merge(matching_router)
+        .nest("/group", group_router)
+        .layer(Extension(Arc::new(usecase)))
 }

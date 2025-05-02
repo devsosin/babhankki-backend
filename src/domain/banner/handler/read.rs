@@ -1,13 +1,18 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 
 use crate::{
-    domain::banner::{dto::request::SearchParam, usecase::BannerUsecase},
-    global::errors::CustomError,
+    domain::banner::{dto::request::SearchParam, entity::Banner, usecase::BannerUsecase},
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct BannerResponse {
+    banners: Vec<Banner>,
+}
 
 pub async fn read_banners<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -22,7 +27,10 @@ where
     }
 
     match usecase.read_banners(&params.get_is_active()).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(BannerResponse { banners: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

@@ -1,12 +1,28 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+use validator::{Validate, ValidationError};
 
 use crate::domain::room::entity::{SelsoQuiz, SelsoVote};
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewSelsoQuiz {
+    #[validate(custom(function = "validation_answer"))]
     answer: HashMap<String, bool>,
+}
+
+fn validation_answer(answer: &HashMap<String, bool>) -> Result<(), ValidationError> {
+    if answer.len() < 1 {
+        return Err(ValidationError::new("invalid_answer"));
+    }
+
+    for (k, v) in answer {
+        if k.len() < 4 {
+            return Err(ValidationError::new("invalid_answer"));
+        }
+    }
+
+    Ok(())
 }
 
 impl NewSelsoQuiz {

@@ -1,11 +1,18 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 
 use crate::{
-    domain::room::usecase::RoomUsecase, global::errors::CustomError, middleware::auth::AuthInfo,
+    domain::room::usecase::RoomUsecase,
+    global::{errors::CustomError, response::DataResponse},
+    middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateRoomesponse {
+    room_ids: Vec<i32>,
+}
 
 pub async fn create_content_rooms<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -27,11 +34,10 @@ where
                 .join(", ");
 
             tracing::info!("Created: {}", &target_ids);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 컨텐츠룸 생성 완료", "room_ids": target_ids})),
-            )
-                .into_response()
+            let response = CreateRoomesponse { room_ids: ids };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
@@ -39,5 +45,3 @@ where
         }
     }
 }
-
-// multi create room_contents

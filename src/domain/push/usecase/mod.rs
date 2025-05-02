@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::global::errors::CustomError;
 
-use super::{dto::req::NewPushToken, entity::PushToken, repository::PushRepository};
+use super::{dto::request::NewPushToken, entity::PushToken, repository::PushRepository};
 
 pub struct PushUsecaseImpl<T>
 where

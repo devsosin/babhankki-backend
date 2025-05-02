@@ -1,33 +1,23 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::restaurant::entity::{Restaurant, RestaurantUpdate};
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewRestaurant {
+    #[validate(length(min = 2))]
     name: String,
+    #[validate(length(min = 2))]
     map_key: String,
+    #[validate(length(min = 5))]
     image_key: String,
+    #[validate(length(min = 1))]
     city: String,
+    #[validate(length(min = 1))]
     region: String,
 }
 
 impl NewRestaurant {
-    pub fn new(
-        name: String,
-        map_key: String,
-        image_key: String,
-        city: String,
-        region: String,
-    ) -> Self {
-        Self {
-            name,
-            map_key,
-            image_key,
-            city,
-            region,
-        }
-    }
-
     pub fn to_entity(&self) -> Restaurant {
         Restaurant::new(
             self.name.clone(),
@@ -53,22 +43,6 @@ pub struct EditRestaurant {
 }
 
 impl EditRestaurant {
-    pub fn new(
-        name: String,
-        map_key: String,
-        image_key: String,
-        city: String,
-        region: String,
-    ) -> Self {
-        Self {
-            name,
-            map_key,
-            image_key,
-            city,
-            region,
-        }
-    }
-
     pub fn get_name(&self) -> &str {
         &self.name
     }

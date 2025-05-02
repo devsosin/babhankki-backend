@@ -1,11 +1,14 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use validator::Validate;
 
 use crate::{
     domain::profile::{dto::request::NicknameCheckParam, usecase::ProfileUsecase},
-    global::errors::CustomError,
+    global::{
+        errors::CustomError,
+        response::{DataResponse, default_response},
+    },
     middleware::auth::AuthInfo,
 };
 
@@ -17,7 +20,7 @@ where
     T: ProfileUsecase,
 {
     match usecase.read_profile(auth_info.get_user_id()).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => (StatusCode::OK, DataResponse::new(result)).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }
@@ -30,6 +33,10 @@ pub async fn check_nickname<T>(
 where
     T: ProfileUsecase,
 {
+    if let Err(e) = params.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     let params = params.0;
     let nickname = params.get_nickname();
     if nickname.eq("") {
@@ -37,7 +44,7 @@ where
     }
 
     match usecase.check_nickname(nickname).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(_) => (StatusCode::OK, default_response()).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

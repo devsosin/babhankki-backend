@@ -2,12 +2,19 @@ use std::sync::Arc;
 
 use axum::{Extension, Json, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::room::{dto::question::request::NewQuestionVote, usecase::RoomUsecase},
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateVoteResponse {
+    question_vote_id: i64,
+}
 
 pub async fn create_question_vote<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -18,15 +25,22 @@ pub async fn create_question_vote<T>(
 where
     T: RoomUsecase,
 {
+    if let Err(e) = new_question_vote.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     match usecase
         .create_question_vote(auth_info.get_user_id(), room_id, &new_question_vote)
         .await
     {
-        Ok(id) => (
-            StatusCode::CREATED,
-            Json(json!({"message": "신규 질문 투표 완료", "question_vote_id": id})),
-        )
-            .into_response(),
+        Ok(id) => {
+            let response = CreateVoteResponse {
+                question_vote_id: id,
+            };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
+        }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
             err.into_response()

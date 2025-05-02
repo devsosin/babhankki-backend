@@ -1,13 +1,19 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
-    domain::review::{dto::request::SearchParam, usecase::ReviewUsecase},
-    global::errors::CustomError,
+    domain::review::{dto::request::SearchParam, entity::Review, usecase::ReviewUsecase},
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct ReviewResponse {
+    reviews: Vec<Review>,
+}
 
 pub async fn read_reviews<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -18,8 +24,8 @@ where
     T: ReviewUsecase,
 {
     let search_param = params.0;
-    if !search_param.is_valid() {
-        return CustomError::ValidationError("size".to_string()).into_response();
+    if let Err(e) = search_param.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
     }
 
     match usecase
@@ -30,7 +36,10 @@ where
         )
         .await
     {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(ReviewResponse { reviews: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

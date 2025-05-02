@@ -1,41 +1,13 @@
 use std::sync::Arc;
 
 use crate::{
-    domain::user::{dto::res::UserInfo, repository::get_by_id::GetUserByIdRepo},
+    domain::user::{dto::response::UserInfo, repository::UserRepository},
     global::errors::CustomError,
 };
 
-pub struct RefreshTokenUsecaseImpl<T>
+pub async fn refresh<T>(repository: &T, user_id: i64) -> Result<UserInfo, Arc<CustomError>>
 where
-    T: GetUserByIdRepo,
+    T: UserRepository,
 {
-    repository: T,
-}
-
-pub trait RefreshTokenUsecase: Send + Sync {
-    async fn refresh(&self, id: i64) -> Result<UserInfo, Arc<CustomError>>;
-}
-
-impl<T> RefreshTokenUsecaseImpl<T>
-where
-    T: GetUserByIdRepo,
-{
-    pub fn new(repository: T) -> Self {
-        Self { repository }
-    }
-}
-
-impl<T> RefreshTokenUsecase for RefreshTokenUsecaseImpl<T>
-where
-    T: GetUserByIdRepo,
-{
-    async fn refresh(&self, id: i64) -> Result<UserInfo, Arc<CustomError>> {
-        _refresh(&self.repository, id).await
-    }
-}
-async fn _refresh<T>(repository: &T, id: i64) -> Result<UserInfo, Arc<CustomError>>
-where
-    T: GetUserByIdRepo,
-{
-    Ok(repository.get_by_id(id).await?.to_info(false))
+    Ok(repository.get_by_id(user_id).await?.to_info(false))
 }

@@ -4,27 +4,7 @@ use sqlx::{PgPool, Row};
 
 use crate::{domain::image::entity::Image, global::errors::CustomError};
 
-pub struct SaveImageRepoImpl {
-    pool: Arc<PgPool>,
-}
-
-pub trait SaveImageRepo: Send + Sync {
-    async fn save_images(&self, images: Vec<Image>) -> Result<Vec<i64>, Box<CustomError>>;
-}
-
-impl SaveImageRepoImpl {
-    pub fn new(pool: &Arc<PgPool>) -> Self {
-        Self { pool: pool.clone() }
-    }
-}
-
-impl SaveImageRepo for SaveImageRepoImpl {
-    async fn save_images(&self, images: Vec<Image>) -> Result<Vec<i64>, Box<CustomError>> {
-        save_images(&self.pool, images).await
-    }
-}
-
-pub async fn save_images(pool: &PgPool, images: Vec<Image>) -> Result<Vec<i64>, Box<CustomError>> {
+pub async fn save_images(pool: &PgPool, images: Vec<Image>) -> Result<Vec<i64>, Arc<CustomError>> {
     let mut query = "INSERT INTO tb_image(original_name, image_key) VALUES ".to_string();
     let mut values = Vec::with_capacity(images.len() * 2);
 

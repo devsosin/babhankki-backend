@@ -1,12 +1,18 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 
 use crate::{
-    domain::interest::usecase::InterestUsecase, global::errors::CustomError,
+    domain::interest::{entity::Category, usecase::InterestUsecase},
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CategoryResponse {
+    categories: Vec<Category>,
+}
 
 pub async fn read_categories<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -20,7 +26,10 @@ where
     }
 
     match usecase.read_categories().await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(CategoryResponse { categories: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

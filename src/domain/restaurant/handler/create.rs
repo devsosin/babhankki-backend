@@ -1,13 +1,19 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::restaurant::{dto::request::NewRestaurant, usecase::RestaurantUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateRestaurantResponse {
+    restaurant_id: i32,
+}
 
 pub async fn create_restaurant<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -24,14 +30,17 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
+    if let Err(e) = new_restaurant.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     match usecase.create_restaurant(&new_restaurant).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 식당 생성 완료", "restaurant_id": id})),
-            )
-                .into_response()
+            let response = CreateRestaurantResponse { restaurant_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);

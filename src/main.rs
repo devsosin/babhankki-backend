@@ -3,7 +3,7 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 
 // Axum
-use axum::{Extension, Router, http::StatusCode};
+use axum::{Extension, Router, extract::FromRef, http::StatusCode};
 use hyper::{
     Method,
     header::{AUTHORIZATION, CONTENT_TYPE},
@@ -67,8 +67,20 @@ use crate::domain::{
     report::route::get_router as report_router, restaurant::route::get_router as restaurant_router,
     review::route::get_router as review_router, room::route::get_router as room_router,
 };
+use domain::notification::{repository::NotificationRepoImpl, usecase::NotificationUsecaseImpl};
 
 pub type SharedTokenManager = Arc<Mutex<TokenManager>>;
+
+#[derive(Clone)]
+pub struct AppState {
+    notification: Arc<NotificationUsecaseImpl<NotificationRepoImpl>>,
+}
+
+impl FromRef<AppState> for Arc<NotificationUsecaseImpl<NotificationRepoImpl>> {
+    fn from_ref(app_state: &AppState) -> Arc<NotificationUsecaseImpl<NotificationRepoImpl>> {
+        app_state.notification.clone()
+    }
+}
 
 #[tokio::main]
 async fn main() {
@@ -97,6 +109,9 @@ async fn main() {
 
     let bucket = Arc::new(get_bucket());
 
+    let notification_service =
+        NotificationUsecaseImpl::new(NotificationRepoImpl::new(pool.clone()));
+
     // routers
     let auth_router = auth_router(&pool, &auth_config);
     let image_router = image_router(&pool, &bucket);
@@ -113,10 +128,10 @@ async fn main() {
     let report_router = report_router(&pool);
 
     // public router
-    let public_router = Router::new().nest("/auth", auth_router);
+    let public_router: Router<AppState> = Router::new().nest("/auth", auth_router);
 
     // private router
-    let private_router = Router::new()
+    let private_router: Router<AppState> = Router::new()
         .nest("/image", image_router)
         .nest("/restaurant", restaurant_router)
         .nest("/banner", banner_router)
@@ -144,6 +159,10 @@ async fn main() {
         .allow_headers([CONTENT_TYPE, AUTHORIZATION])
         .allow_credentials(true); // Allow cookies and credentials
 
+    let app_state = AppState {
+        notification: Arc::new(notification_service),
+    };
+
     let app = Router::new()
         .route(
             "/api/v1",
@@ -151,6 +170,7 @@ async fn main() {
         )
         .nest("/api/v1", public_router)
         .nest("/api/v1", private_router)
+        .with_state(app_state)
         .layer(cors);
 
     let app =

@@ -1,9 +1,18 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 
-use crate::{domain::interest::usecase::InterestUsecase, middleware::auth::AuthInfo};
+use crate::{
+    domain::interest::{dto::response::InterestResponse, usecase::InterestUsecase},
+    global::response::DataResponse,
+    middleware::auth::AuthInfo,
+};
+
+#[derive(Serialize)]
+struct UserInterestResponse {
+    interests: Vec<InterestResponse>,
+}
 
 pub async fn read_user_interests<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -13,7 +22,10 @@ where
     T: InterestUsecase,
 {
     match usecase.read_user_interests(auth_info.get_user_id()).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(UserInterestResponse { interests: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

@@ -4,11 +4,10 @@ use std::sync::Arc;
 
 use axum::{Extension, Json, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
 
 use crate::{
     domain::restaurant::{dto::request::EditRestaurant, usecase::RestaurantUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::default_response},
     middleware::auth::AuthInfo,
 };
 
@@ -29,7 +28,7 @@ where
         .update_restaurant(restaurant_id, edit_restaurant)
         .await
     {
-        Ok(_) => (StatusCode::OK, Json(json!({"message": "성공"}))).into_response(),
+        Ok(_) => (StatusCode::OK, default_response()).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

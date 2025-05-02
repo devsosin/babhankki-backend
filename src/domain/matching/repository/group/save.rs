@@ -11,6 +11,14 @@ pub async fn save_group(
     user_id: i64,
     matching_id: i32,
 ) -> Result<i64, Arc<CustomError>> {
+    // 성별 비율 체크 로직
+    // GroupGenderCheck AS (
+    //     SELECT COUNT(*) AS cnt
+    //     FROM MatchingExists m
+    //         JOIN tb_group g ON m.id = g.matching_id
+    //         JOIN tb_user u ON u.id = g.user_id
+    //     WHERE u.gender = (SELECT gender FROM tb_user WHERE id = $1)
+    // )
     let result = sqlx::query(
         "
         WITH MatchingExists AS (
@@ -24,18 +32,11 @@ pub async fn save_group(
                 LEFT JOIN tb_matching m ON m.id = g.matching_id
             WHERE g.user_id = $1 
                 AND m.target_dt = (SELECT target_dt FROM MatchingExists)
-        ),
-        GroupGenderCheck AS (
-            SELECT COUNT(*) AS cnt
-            FROM MatchingExists m 
-                JOIN tb_group g ON m.id = g.matching_id
-                JOIN tb_user u ON u.id = g.user_id
-            WHERE u.gender = (SELECT gender FROM tb_user WHERE id = $1)
         )
         INSERT INTO tb_group (user_id, matching_id) 
             SELECT $1, $2
             FROM UserScheduleCheck
-            WHERE cnt = 0 AND 3 > (SELECT cnt FROM GroupGenderCheck)
+            WHERE cnt = 0
             RETURNING id;
     ",
     )

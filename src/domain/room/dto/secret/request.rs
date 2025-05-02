@@ -1,11 +1,15 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::room::entity::SecretHeart;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewSecretHeart {
+    #[validate(range(min = 1))]
     target_id: i64,
+    #[validate(length(min = 1))]
     appeal: String,
+    #[validate(length(min = 1))]
     reason: String,
 }
 

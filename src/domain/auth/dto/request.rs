@@ -1,19 +1,38 @@
 use chrono::NaiveDate;
+use regex::Regex;
 use serde::{Deserialize, Serialize};
+use validator::{Validate, ValidationError};
 
 use crate::domain::{auth::constants::login::LoginType, user::entity::User};
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct LoginInfo {
+    #[validate(length(min = 4))]
     username: String,
+    #[validate(length(min = 8))]
     password: String,
     login_type: LoginType,
+
+    #[validate(email)]
     email: Option<String>,
+
+    #[validate(custom(function = "validation_phone"))]
     phone: Option<String>,
+    #[validate(length(min = 2))]
     name: Option<String>,
     birth: Option<NaiveDate>,
     gender: Option<bool>,
     access_token: Option<String>,
+}
+
+fn validation_phone(phone: &str) -> Result<(), ValidationError> {
+    let phone_regex = Regex::new(r#"^[\d\s\-\(\)]+$"#).unwrap();
+    let sanitized_input: String = phone.chars().filter(|c| c.is_digit(10)).collect();
+    if !phone_regex.is_match(phone) && sanitized_input.len() < 10 {
+        return Err(ValidationError::new("invalid_phone"));
+    }
+
+    Ok(())
 }
 
 impl LoginInfo {

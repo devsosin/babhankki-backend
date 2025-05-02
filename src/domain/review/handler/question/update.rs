@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Path, http::StatusCode, response::IntoResponse};
 
 use crate::{
-    domain::review::usecase::ReviewUsecase, global::errors::CustomError, middleware::auth::AuthInfo,
+    domain::review::usecase::ReviewUsecase,
+    global::{errors::CustomError, response::default_response},
+    middleware::auth::AuthInfo,
 };
 
 pub async fn update_question<T>(
@@ -20,7 +21,7 @@ where
     }
 
     match usecase.update_question(question_id).await {
-        Ok(_) => (StatusCode::OK, Json(json!({"message": "성공"}))).into_response(),
+        Ok(_) => (StatusCode::OK, default_response()).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

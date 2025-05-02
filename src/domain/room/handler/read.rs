@@ -1,11 +1,19 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 use serde_json::json;
 
 use crate::{
-    domain::room::usecase::RoomUsecase, global::errors::CustomError, middleware::auth::AuthInfo,
+    domain::room::{dto::response::RoomResponse, usecase::RoomUsecase},
+    global::{errors::CustomError, response::DataResponse},
+    middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct ContentRoomListResponse {
+    rooms: Vec<RoomResponse>,
+}
 
 pub async fn read_content_rooms<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -19,7 +27,10 @@ where
     }
 
     match usecase.read_rooms().await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(ContentRoomListResponse { rooms: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }
@@ -33,7 +44,7 @@ where
     T: RoomUsecase,
 {
     match usecase.read_room(auth_info.get_user_id(), room_id).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => (StatusCode::OK, DataResponse::new(result)).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

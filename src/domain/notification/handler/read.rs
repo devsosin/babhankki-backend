@@ -1,13 +1,21 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
-    domain::notification::{dto::request::SearchParam, usecase::NotificationUsecase},
-    global::errors::CustomError,
+    domain::notification::{
+        dto::request::SearchParam, entity::Notification, usecase::NotificationUsecase,
+    },
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct NotificationtResponse {
+    notifications: Vec<Notification>,
+}
 
 pub async fn read_notifications<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -18,8 +26,8 @@ where
     T: NotificationUsecase,
 {
     let search_param = params.0;
-    if !search_param.is_valid() {
-        return CustomError::ValidationError("size".to_string()).into_response();
+    if let Err(e) = search_param.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
     }
 
     match usecase
@@ -30,7 +38,12 @@ where
         )
         .await
     {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(NotificationtResponse {
+                notifications: result,
+            });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

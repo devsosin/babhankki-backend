@@ -1,23 +1,21 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::review::entity::{Review, ReviewAnswer};
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewReview {
+    #[validate(length(min = 2))]
     feedback: String,
+
+    #[validate(range(min = 1))]
     prefer_id: Option<i64>,
+
+    #[validate(nested)]
     answers: Vec<NewReviewAnswer>,
 }
 
 impl NewReview {
-    pub fn new(prefer_id: Option<i64>, feedback: String, answers: Vec<NewReviewAnswer>) -> Self {
-        Self {
-            feedback,
-            prefer_id,
-            answers,
-        }
-    }
-
     pub fn to_review_entity(&self, user_id: i64, matching_id: i32) -> Review {
         Review::new(
             user_id,
@@ -36,40 +34,29 @@ impl NewReview {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewReviewAnswer {
+    #[validate(range(min = 1))]
     question_id: i32,
+    #[validate(length(min = 1))]
     answer: String,
 }
 
 impl NewReviewAnswer {
-    pub fn new(question_id: i32, answer: String) -> Self {
-        Self {
-            question_id,
-            answer,
-        }
-    }
-
     pub fn to_entity(&self) -> ReviewAnswer {
         ReviewAnswer::new(self.question_id, self.answer.to_string())
     }
 }
 
-#[derive(Debug, Deserialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, PartialEq, Clone, Validate)]
 pub struct SearchParam {
+    #[validate(range(min = 1))]
     page: Option<i32>,
+    #[validate(range(min = 1, max = 100))]
     size: Option<i32>,
 }
 
 impl SearchParam {
-    pub fn is_valid(&self) -> bool {
-        if let Some(size) = self.size {
-            return 0 < size && size < 100;
-        }
-
-        true
-    }
-
     pub fn get_page(&self) -> i32 {
         if let Some(page) = self.page {
             return page;

@@ -2,13 +2,19 @@ use std::sync::Arc;
 
 use axum::{Extension, Json, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::personal::{dto::question::request::NewPersonalQuestion, usecase::PersonalUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateQuestionResponse {
+    personal_question_id: i32,
+}
 
 pub async fn create_question<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -22,14 +28,19 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
+    if let Err(e) = new_question.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     match usecase.create_question(&new_question).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 성향 질문 생성 완료", "personal_question_id": id})),
-            )
-                .into_response()
+            let response = CreateQuestionResponse {
+                personal_question_id: id,
+            };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);

@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use validator::Validate;
+
 use crate::global::{
     api::fcm::{NotificationData, PushData, send_push_notification},
     errors::CustomError,
@@ -54,6 +56,10 @@ where
         user_id: i64,
         new_notification: &NewNotification,
     ) -> Result<i64, Arc<CustomError>> {
+        if let Err(e) = new_notification.validate() {
+            return Err(Arc::new(CustomError::ValidationError(e.to_string())));
+        }
+
         let result = self
             .repository
             .save_notification(new_notification.to_entity(user_id))

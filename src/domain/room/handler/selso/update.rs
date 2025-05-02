@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Path, http::StatusCode, response::IntoResponse};
 
-use crate::{domain::room::usecase::RoomUsecase, middleware::auth::AuthInfo};
+use crate::{
+    domain::room::usecase::RoomUsecase, global::response::default_response,
+    middleware::auth::AuthInfo,
+};
 
 pub async fn update_selso_quiz<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -19,11 +21,7 @@ where
     {
         Ok(_) => {
             tracing::info!("Updated: {}", &quiz_id);
-            (
-                StatusCode::OK,
-                Json(json!({"message": "자기소개 공개 완료"})),
-            )
-                .into_response()
+            (StatusCode::OK, default_response()).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
@@ -31,5 +29,3 @@ where
         }
     }
 }
-
-// multi create room_contents

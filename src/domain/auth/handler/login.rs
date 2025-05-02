@@ -8,12 +8,19 @@ use axum::{
 use axum_extra::extract::cookie::{Cookie, SameSite};
 
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     config::jwt::AuthConfig,
-    domain::auth::{dto::req::LoginInfo, usecase::login::LoginUserUsecase, utils::jwt::create_jwt},
+    domain::auth::{dto::request::LoginInfo, usecase::AuthUsecase, utils::jwt::create_jwt},
+    global::{errors::CustomError, response::DataResponse},
 };
+
+#[derive(Serialize)]
+struct LoginResponse {
+    has_profile: bool,
+}
 
 pub async fn login<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -21,10 +28,13 @@ pub async fn login<T>(
     Json(login_info): Json<LoginInfo>,
 ) -> impl IntoResponse
 where
-    T: LoginUserUsecase,
+    T: AuthUsecase,
 {
-    // 입력값 검증
-    let user_info = match usecase.login(login_info).await {
+    if let Err(e) = login_info.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
+    let user_info = match usecase.login(&login_info).await {
         Ok(info) => info,
         Err(e) => return e.as_ref().into_response(),
     };
@@ -56,9 +66,13 @@ where
         .path("/")
         .http_only(true);
 
-    let mut response = Response::new(
-        json!({"message": "성공", "has_profile": user_info.has_profile()}).to_string(),
-    );
+    let login_response = LoginResponse {
+        has_profile: user_info.has_profile(),
+    };
+
+    let data_response = DataResponse::new(login_response);
+
+    let mut response = Response::new(data_response.to_json().to_string());
 
     let headers = response.headers_mut();
     headers.append(

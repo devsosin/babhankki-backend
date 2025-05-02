@@ -1,18 +1,17 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::push::entity::PushToken;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewPushToken {
+    #[validate(length(min = 4))]
     device_key: String,
+    #[validate(length(min = 4))]
     token: String,
 }
 
 impl NewPushToken {
-    pub fn new(device_key: String, token: String) -> Self {
-        Self { device_key, token }
-    }
-
     pub fn get_device_key(&self) -> &str {
         &self.device_key
     }

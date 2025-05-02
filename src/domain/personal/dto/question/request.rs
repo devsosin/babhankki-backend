@@ -1,9 +1,11 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::personal::entity::PersonalQuestion;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewPersonalQuestion {
+    #[validate(length(min = 4))]
     question: String,
 }
 

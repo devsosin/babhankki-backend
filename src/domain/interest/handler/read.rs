@@ -1,13 +1,21 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Query, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use serde::Serialize;
 
 use crate::{
-    domain::interest::{dto::request::SearchParam, usecase::InterestUsecase},
-    global::errors::CustomError,
+    domain::interest::{
+        dto::{request::SearchParam, response::InterestResponse},
+        usecase::InterestUsecase,
+    },
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct AllInterestResponse {
+    interests: Vec<InterestResponse>,
+}
 
 pub async fn read_interests<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -22,7 +30,10 @@ where
     }
 
     match usecase.read_interests(&params.get_is_active()).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(AllInterestResponse { interests: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

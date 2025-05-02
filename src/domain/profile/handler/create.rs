@@ -1,12 +1,19 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::profile::{dto::request::NewProfile, usecase::ProfileUsecase},
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateProfileResponse {
+    user_id: i64,
+}
 
 pub async fn create_profile<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -19,19 +26,21 @@ where
     tracing::debug!("CALL: Create Profile");
     tracing::info!("Create Profile : {}", new_profile.get_nickname());
 
+    if let Err(e) = new_profile.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     match usecase
         .create_profile(auth_info.get_user_id(), &new_profile)
         .await
     {
         Ok(_) => {
-            tracing::info!("Created: {}", auth_info.get_user_id());
-            (
-                StatusCode::CREATED,
-                Json(
-                    json!({"message": "신규 프로필 생성 완료", "user_id": auth_info.get_user_id()}),
-                ),
-            )
-                .into_response()
+            let id = auth_info.get_user_id();
+            tracing::info!("Created: {}", id);
+            let response = CreateProfileResponse { user_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);

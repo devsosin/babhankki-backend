@@ -1,11 +1,10 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
-use serde_json::json;
 
 use crate::{
     domain::room::{dto::request::UpdateRoomRequest, usecase::RoomUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::default_response},
     middleware::auth::AuthInfo,
 };
 
@@ -29,11 +28,7 @@ where
     match usecase.update_content_room(room_id, &update_room_req).await {
         Ok(_) => {
             tracing::info!("Updated: {}", &room_id);
-            (
-                StatusCode::OK,
-                Json(json!({"message": "컨텐츠룸 수정 완료"})),
-            )
-                .into_response()
+            (StatusCode::OK, default_response()).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
@@ -41,5 +36,3 @@ where
         }
     }
 }
-
-// multi create room_contents

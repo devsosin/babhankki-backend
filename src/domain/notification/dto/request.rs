@@ -1,13 +1,26 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::notification::entity::Notification;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewNotification {
+    #[validate(length(min = 2))]
     noti_type: String,
+    #[validate(length(min = 8))]
     content: String,
+
+    // 여기 확인 필요 - app_url
+    #[validate(url)]
     link: String,
+    #[validate(length(min = 4))]
     image_key: String,
+}
+
+enum NotificationType {
+    CONTENT,
+    GUIDE,
+    OPEN,
 }
 
 impl NewNotification {
@@ -35,21 +48,15 @@ impl NewNotification {
     }
 }
 
-#[derive(Debug, Deserialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, PartialEq, Clone, Validate)]
 pub struct SearchParam {
+    #[validate(range(min = 1))]
     page: Option<i32>,
+    #[validate(range(min = 1, max = 100))]
     size: Option<i32>,
 }
 
 impl SearchParam {
-    pub fn is_valid(&self) -> bool {
-        if let Some(size) = self.size {
-            return 0 < size && size < 100;
-        }
-
-        true
-    }
-
     pub fn get_page(&self) -> i32 {
         if let Some(page) = self.page {
             return page;

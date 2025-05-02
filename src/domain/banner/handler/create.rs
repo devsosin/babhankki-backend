@@ -1,13 +1,19 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::banner::{dto::request::NewBanner, usecase::BannerUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateBannerResponse {
+    banner_id: i32,
+}
 
 pub async fn create_banner<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -20,6 +26,10 @@ where
     tracing::debug!("CALL: Create Banner");
     tracing::info!("Create Banner : {}", new_banner.get_image_key());
 
+    if let Err(e) = new_banner.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     if !auth_info.is_admin() {
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
@@ -27,11 +37,10 @@ where
     match usecase.create_banner(&new_banner).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 배너 생성 완료", "banner_id": id})),
-            )
-                .into_response()
+            let response = CreateBannerResponse { banner_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);

@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use axum::{Extension, extract::Path, http::StatusCode, response::IntoResponse};
 
-use crate::{domain::room::usecase::RoomUsecase, middleware::auth::AuthInfo};
+use crate::{
+    domain::room::usecase::RoomUsecase, global::response::DataResponse, middleware::auth::AuthInfo,
+};
 
 pub async fn read_selso_quiz<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -17,7 +18,7 @@ where
         .read_selso_quiz(auth_info.get_user_id(), room_id, user_id)
         .await
     {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => (StatusCode::OK, DataResponse::new(result)).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }
@@ -34,7 +35,7 @@ where
         .read_selso_vote(auth_info.get_user_id(), quiz_id)
         .await
     {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => (StatusCode::OK, DataResponse::new(result)).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

@@ -1,17 +1,15 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::interest::entity::Interest;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewInterest {
+    #[validate(length(min = 2))]
     name: String,
 }
 
 impl NewInterest {
-    pub fn new(name: String) -> Self {
-        Self { name }
-    }
-
     pub fn to_entity(&self, category_id: i32) -> Interest {
         Interest::new(self.name.to_string(), category_id)
     }

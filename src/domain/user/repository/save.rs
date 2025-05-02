@@ -4,26 +4,6 @@ use sqlx::{PgPool, Row};
 
 use crate::{domain::user::entity::User, global::errors::CustomError};
 
-pub struct SaveUserRepoImpl {
-    pool: Arc<PgPool>,
-}
-
-pub trait SaveUserRepo: Send + Sync {
-    async fn save_user(&self, user: User) -> Result<i64, Arc<CustomError>>;
-}
-
-impl SaveUserRepoImpl {
-    pub fn new(pool: &Arc<PgPool>) -> Self {
-        Self { pool: pool.clone() }
-    }
-}
-
-impl SaveUserRepo for SaveUserRepoImpl {
-    async fn save_user(&self, user: User) -> Result<i64, Arc<CustomError>> {
-        save_user(&self.pool, user).await
-    }
-}
-
 pub async fn save_user(pool: &PgPool, user: User) -> Result<i64, Arc<CustomError>> {
     let result = sqlx::query(
         "INSERT INTO tb_user (username, password, name, email, phone, 

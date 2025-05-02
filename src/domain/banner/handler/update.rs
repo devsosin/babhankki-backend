@@ -1,11 +1,12 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, response::IntoResponse};
+use axum::{Extension, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
 
 use crate::{
-    domain::banner::usecase::BannerUsecase, global::errors::CustomError, middleware::auth::AuthInfo,
+    domain::banner::usecase::BannerUsecase,
+    global::{errors::CustomError, response::default_response},
+    middleware::auth::AuthInfo,
 };
 
 // 사용여부 변경
@@ -22,7 +23,7 @@ where
     }
 
     match usecase.update_banner(banner_id).await {
-        Ok(_) => (StatusCode::OK, Json(json!({"message": "성공"}))).into_response(),
+        Ok(_) => (StatusCode::OK, default_response()).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
 }

@@ -1,5 +1,5 @@
 mod dto {
-    pub mod req;
+    pub mod request;
 }
 
 mod entity;

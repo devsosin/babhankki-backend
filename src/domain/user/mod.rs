@@ -1,6 +1,6 @@
 pub mod dto {
-    pub mod req;
-    pub mod res;
+    pub mod request;
+    pub mod response;
 }
 pub(crate) mod entity;
 // mod handler;

@@ -1,11 +1,15 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::report::entity::Report;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewReport {
+    #[validate(range(min = 1))]
     matching_id: i32,
+    #[validate(range(min = 1))]
     reported_id: i64,
+    #[validate(length(min = 4))]
     reason: String,
 }
 

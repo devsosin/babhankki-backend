@@ -228,7 +228,7 @@ pub struct SecretHeart {
     target_id: i64,
     appeal: String,
     reason: String,
-    // is_send: Option<bool>,
+    is_send: Option<bool>,
 }
 
 impl SecretHeart {
@@ -246,7 +246,7 @@ impl SecretHeart {
             target_id,
             appeal,
             reason,
-            // is_send: None,
+            is_send: None,
         }
     }
 

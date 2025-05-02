@@ -1,9 +1,11 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::domain::personal::entity::{PersonalAnswer, PersonalitiesTest};
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewPersonalTest {
+    #[validate(nested)]
     answers: Vec<NewPersonalAnswer>,
 }
 
@@ -17,9 +19,11 @@ impl NewPersonalTest {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewPersonalAnswer {
+    #[validate(range(min = 1))]
     question_id: i32,
+    #[validate(range(min = 1))]
     answer: i32,
 }
 

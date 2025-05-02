@@ -9,15 +9,14 @@ use axum_extra::extract::{
     cookie::{Cookie, SameSite},
 };
 use hyper::{HeaderMap, StatusCode, header};
-use serde_json::json;
 
 use crate::{
     config::jwt::AuthConfig,
     domain::auth::{
-        usecase::refresh::RefreshTokenUsecase,
+        usecase::AuthUsecase,
         utils::jwt::{create_jwt, decode_jwt},
     },
-    global::errors::CustomError,
+    global::{errors::CustomError, response::default_response},
 };
 
 pub async fn refresh_token<T>(
@@ -27,9 +26,8 @@ pub async fn refresh_token<T>(
     cookie_jar: CookieJar,
 ) -> impl IntoResponse
 where
-    T: RefreshTokenUsecase,
+    T: AuthUsecase,
 {
-    // header에서 가져오기 없으면
     let token = cookie_jar
         .get("refresh")
         .map(|cookie| cookie.value().to_string())
@@ -85,7 +83,7 @@ where
         .path("/")
         .http_only(true);
 
-    let mut response = Response::new(json!({"message": "성공"}).to_string());
+    let mut response = Response::new(default_response().to_json().to_string());
 
     let headers = response.headers_mut();
     headers.append(

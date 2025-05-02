@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, response::IntoResponse};
+use axum::{Extension, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
 
 use crate::{
-    domain::room::usecase::RoomUsecase, global::errors::CustomError, middleware::auth::AuthInfo,
+    domain::room::{entity::SecretHeart, usecase::RoomUsecase},
+    global::{errors::CustomError, response::DataResponse},
+    middleware::auth::AuthInfo,
 };
 
 pub async fn read_secret<T>(
@@ -17,9 +19,14 @@ where
     T: RoomUsecase,
 {
     match usecase.read_secret(auth_info.get_user_id(), room_id).await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => (StatusCode::OK, DataResponse::new(result)).into_response(),
         Err(err) => err.as_ref().into_response(),
     }
+}
+
+#[derive(Serialize)]
+struct SecretHeartResponse {
+    hearts: Vec<SecretHeart>,
 }
 
 pub async fn read_secret_hearts<T>(
@@ -34,7 +41,10 @@ where
         .read_secret_hearts(auth_info.get_user_id(), room_id)
         .await
     {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(SecretHeartResponse { hearts: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }
@@ -52,9 +62,17 @@ where
     // secret_id, secret_heart_id
 
     match usecase.read_unsend_secrets().await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(SecretHeartResponse { hearts: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
+}
+
+#[derive(Serialize)]
+struct NoHeartResponse {
+    users: Vec<i64>,
 }
 
 pub async fn read_no_hearts_secrets<T>(
@@ -70,7 +88,10 @@ where
     // secret_id, secret_heart_id
 
     match usecase.read_no_hearts_secrets().await {
-        Ok(result) => (StatusCode::OK, Json(json!({"data": result}))).into_response(),
+        Ok(result) => {
+            let data_response = DataResponse::new(NoHeartResponse { users: result });
+            (StatusCode::OK, data_response).into_response()
+        }
         Err(err) => err.as_ref().into_response(),
     }
 }

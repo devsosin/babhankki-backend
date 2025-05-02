@@ -1,7 +1,8 @@
 use anyhow::Error as AnyhowError;
 use axum::response::{IntoResponse, Response};
-use hyper::StatusCode;
 use sqlx::Error as SqlxError;
+
+use super::response::ErrorResponse;
 
 #[derive(Debug)]
 pub enum CustomError {
@@ -28,28 +29,40 @@ impl From<AnyhowError> for CustomError {
 
 impl IntoResponse for &CustomError {
     fn into_response(self) -> Response {
-        match self {
+        let response = match self {
             CustomError::NotFound(t) => {
-                (StatusCode::NOT_FOUND, format!("{} not found", t)).into_response()
+                ErrorResponse::new(404, "NOT_FOUND".to_string(), format!("{} not found", t))
             }
+
             CustomError::DatabaseError(_) => {
-                (StatusCode::BAD_REQUEST, "Database error").into_response()
+                ErrorResponse::new(400, "DATABASE_ERROR".to_string(), format!("Database Error"))
             }
-            CustomError::ValidationError(_) => {
-                (StatusCode::BAD_REQUEST, "Validation failed").into_response()
-            }
-            CustomError::Unauthorized(_) => {
-                (StatusCode::UNAUTHORIZED, "Authorization failed").into_response()
-            }
-            CustomError::Unexpected(_) => {
-                (StatusCode::INTERNAL_SERVER_ERROR, "Unexpected error").into_response()
-            }
+
+            CustomError::ValidationError(t) => ErrorResponse::new(
+                400,
+                "VALIDATION_FAILED".to_string(),
+                format!("{} Validation Failed", t),
+            ),
+            CustomError::Unauthorized(_) => ErrorResponse::new(
+                401,
+                "UNAUTHORIZED".to_string(),
+                format!("Authorization failed"),
+            ),
+            CustomError::Unexpected(_) => ErrorResponse::new(
+                500,
+                "INTERNAL_SERVER_ERROR".to_string(),
+                format!("Unexpected error occured"),
+            ),
             CustomError::Duplicated(t) => {
-                (StatusCode::BAD_REQUEST, format!("Duplicated {}", t)).into_response()
+                ErrorResponse::new(400, "DUPLICATED".to_string(), format!("Duplicated {}", t))
             }
-            CustomError::NoFieldUpdate(_) => {
-                (StatusCode::BAD_REQUEST, "No field to update").into_response()
-            }
-        }
+            CustomError::NoFieldUpdate(t) => ErrorResponse::new(
+                400,
+                "NO_FIELD_UPDATE".to_string(),
+                format!("No field to update {}", t),
+            ),
+        };
+
+        response.into_response()
     }
 }

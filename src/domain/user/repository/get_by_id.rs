@@ -4,26 +4,6 @@ use sqlx::PgPool;
 
 use crate::{domain::user::entity::User, global::errors::CustomError};
 
-pub struct GetUserByIdRepoImpl {
-    pool: Arc<PgPool>,
-}
-
-pub trait GetUserByIdRepo: Send + Sync {
-    async fn get_by_id(&self, id: i64) -> Result<User, Arc<CustomError>>;
-}
-
-impl GetUserByIdRepoImpl {
-    pub fn new(pool: &Arc<PgPool>) -> Self {
-        Self { pool: pool.clone() }
-    }
-}
-
-impl GetUserByIdRepo for GetUserByIdRepoImpl {
-    async fn get_by_id(&self, id: i64) -> Result<User, Arc<CustomError>> {
-        get_by_id(&self.pool, id).await
-    }
-}
-
 pub async fn get_by_id(pool: &PgPool, id: i64) -> Result<User, Arc<CustomError>> {
     let row = sqlx::query_as::<_, User>("SELECT * FROM tb_user WHERE id = $1")
         .bind(id)

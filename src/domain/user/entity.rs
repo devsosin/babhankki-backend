@@ -1,9 +1,7 @@
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 
-use crate::global::constants::FieldUpdate;
-
-use super::dto::res::UserInfo;
+use super::dto::response::UserInfo;
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct User {
@@ -150,36 +148,5 @@ impl User {
             self.is_admin,
             has_profile,
         )
-    }
-}
-
-#[derive(Debug, PartialEq, Clone)]
-pub(super) struct UpdateUser {
-    profile_id: FieldUpdate<i32>,
-    password: FieldUpdate<String>,
-    phone: FieldUpdate<String>,
-}
-
-impl UpdateUser {
-    pub fn new(
-        profile_id: FieldUpdate<i32>,
-        password: FieldUpdate<String>,
-        phone: FieldUpdate<String>,
-    ) -> Self {
-        Self {
-            profile_id,
-            password,
-            phone,
-        }
-    }
-
-    pub fn get_profile_id(&self) -> &FieldUpdate<i32> {
-        &self.profile_id
-    }
-    pub fn get_password(&self) -> &FieldUpdate<String> {
-        &self.password
-    }
-    pub fn get_phone(&self) -> &FieldUpdate<String> {
-        &self.phone
     }
 }

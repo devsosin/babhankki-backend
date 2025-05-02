@@ -4,53 +4,20 @@ use s3::Bucket;
 
 use crate::{
     domain::image::{
-        dto::{req::NewImage, res::PresignedUrl},
+        dto::{request::NewImage, response::PresignedUrl},
         entity::Image,
-        repository::save::SaveImageRepo,
+        repository::ImageRepository,
     },
     global::{api::s3::presign_url, errors::CustomError, utils::get_uuid},
 };
 
-pub struct CreateImageUsecaseImpl<T>
-where
-    T: SaveImageRepo,
-{
-    repository: T,
-    bucket: Arc<Bucket>,
-}
-
-pub trait CreateImageUsecase: Send + Sync {
-    async fn create_image(&self, image: NewImage) -> Result<Vec<PresignedUrl>, Box<CustomError>>;
-}
-
-impl<T> CreateImageUsecaseImpl<T>
-where
-    T: SaveImageRepo,
-{
-    pub fn new(repository: T, bucket: &Arc<Bucket>) -> Self {
-        Self {
-            repository,
-            bucket: bucket.clone(),
-        }
-    }
-}
-
-impl<T> CreateImageUsecase for CreateImageUsecaseImpl<T>
-where
-    T: SaveImageRepo,
-{
-    async fn create_image(&self, image: NewImage) -> Result<Vec<PresignedUrl>, Box<CustomError>> {
-        create_image(&self.repository, &self.bucket, image).await
-    }
-}
-
 pub async fn create_image<T>(
     repository: &T,
     bucket: &Bucket,
-    image: NewImage,
-) -> Result<Vec<PresignedUrl>, Box<CustomError>>
+    image: &NewImage,
+) -> Result<Vec<PresignedUrl>, Arc<CustomError>>
 where
-    T: SaveImageRepo,
+    T: ImageRepository,
 {
     let mut urls = Vec::with_capacity(1);
     let mut images = Vec::with_capacity(1);

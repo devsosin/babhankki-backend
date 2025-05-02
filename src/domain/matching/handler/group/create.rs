@@ -1,10 +1,18 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, response::IntoResponse};
+use axum::{Extension, extract::Path, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
 
-use crate::{domain::matching::usecase::MatchingUsecase, middleware::auth::AuthInfo};
+use crate::{
+    domain::matching::usecase::MatchingUsecase, global::response::DataResponse,
+    middleware::auth::AuthInfo,
+};
+
+#[derive(Serialize)]
+struct CreateGroupResponse {
+    group_id: i64,
+}
 
 pub async fn create_group<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -20,11 +28,10 @@ where
     {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 그룹 생성 완료", "group_id": id})),
-            )
-                .into_response()
+            let response = CreateGroupResponse { group_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);

@@ -2,31 +2,38 @@ use std::sync::Arc;
 
 use axum::{Extension, Json, response::IntoResponse};
 use hyper::StatusCode;
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
+
+#[derive(Serialize)]
+struct PresignedResponse {
+    presigned_urls: Vec<PresignedUrl>,
+}
 
 use crate::{
     domain::image::{
-        dto::req::NewImage,
-        repository::save::SaveImageRepoImpl,
-        usecase::create::{CreateImageUsecase, CreateImageUsecaseImpl},
-        utils::validator::is_valid,
+        dto::{request::NewImage, response::PresignedUrl},
+        repository::ImageRepoImpl,
+        usecase::{ImageUsecase, ImageUsecaseImpl},
     },
-    global::errors::CustomError,
+    global::{errors::CustomError, response::DataResponse},
 };
 
 pub async fn create_image(
-    Extension(usecase): Extension<Arc<CreateImageUsecaseImpl<SaveImageRepoImpl>>>,
-    Json(image): Json<NewImage>,
+    Extension(usecase): Extension<Arc<ImageUsecaseImpl<ImageRepoImpl>>>,
+    Json(new_image): Json<NewImage>,
 ) -> impl IntoResponse {
-    if image.get_file_name().is_empty() {
-        return CustomError::ValidationError("Image Empty".to_string()).into_response();
-    }
-    if !is_valid(image.get_file_name()) {
-        return CustomError::ValidationError("Image Valid".to_string()).into_response();
+    if let Err(e) = new_image.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
     }
 
-    match usecase.create_image(image).await {
-        Ok(url) => (StatusCode::CREATED, Json(json!({"data": url}))).into_response(),
+    match usecase.create_image(&new_image).await {
+        Ok(urls) => {
+            let data_response = DataResponse::new(PresignedResponse {
+                presigned_urls: urls,
+            });
+            (StatusCode::CREATED, data_response).into_response()
+        }
         Err(e) => e.into_response(),
     }
 }

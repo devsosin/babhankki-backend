@@ -1,15 +1,20 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 use crate::{
     domain::profile::entity::{Profile, UpdateProfile},
     global::constants::FieldUpdate,
 };
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewProfile {
+    #[validate(length(min = 4))]
     nickname: String,
+    #[validate(length(min = 1))]
     regions: String,
+    #[validate(length(equal = 4))]
     mbti: String,
+    #[validate(length(equal = 5))]
     proof_key: String,
 }
 
@@ -29,16 +34,13 @@ impl NewProfile {
     }
 }
 
-#[derive(Deserialize, Debug, Serialize, Clone, PartialEq)]
+#[derive(Deserialize, Debug, Serialize, Clone, PartialEq, Validate)]
 pub struct NicknameCheckParam {
+    #[validate(length(min = 4))]
     nickname: Option<String>,
 }
 
 impl NicknameCheckParam {
-    pub fn new(nickname: Option<String>) -> Self {
-        Self { nickname }
-    }
-
     pub fn get_nickname(&self) -> &str {
         if let Some(nickname) = &self.nickname {
             return nickname;
@@ -57,20 +59,6 @@ pub struct EditProfile {
 }
 
 impl EditProfile {
-    pub fn new(
-        nickname: Option<String>,
-        regions: Option<String>,
-        image_key: Option<String>,
-        mbti: Option<String>,
-    ) -> Self {
-        Self {
-            nickname,
-            regions,
-            image_key,
-            mbti,
-        }
-    }
-
     pub fn to_update(self) -> UpdateProfile {
         let nickname = match self.nickname {
             // 기본이미지로 변경

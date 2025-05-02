@@ -1,13 +1,19 @@
 use std::sync::Arc;
 
 use axum::{Extension, Json, http::StatusCode, response::IntoResponse};
-use serde_json::json;
+use serde::Serialize;
+use validator::Validate;
 
 use crate::{
     domain::content::{dto::request::NewContent, usecase::ContentUsecase},
-    global::errors::CustomError,
+    global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
+
+#[derive(Serialize)]
+struct CreateContentResponse {
+    content_id: i32,
+}
 
 pub async fn create_content<T>(
     Extension(usecase): Extension<Arc<T>>,
@@ -20,6 +26,10 @@ where
     tracing::debug!("CALL: Create Content");
     tracing::info!("Create Content : {}", new_content.get_question());
 
+    if let Err(e) = new_content.validate() {
+        return CustomError::ValidationError(e.to_string()).into_response();
+    }
+
     if !auth_info.is_admin() {
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
@@ -27,11 +37,10 @@ where
     match usecase.create_content(&new_content).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
-            (
-                StatusCode::CREATED,
-                Json(json!({"message": "신규 컨텐츠 생성 완료", "content_id": id})),
-            )
-                .into_response()
+            let response = CreateContentResponse { content_id: id };
+            let data_response = DataResponse::new(response);
+
+            (StatusCode::CREATED, data_response).into_response()
         }
         Err(err) => {
             tracing::error!("Error: {:?}", err);
