@@ -8,7 +8,7 @@ use crate::{
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewProfile {
-    #[validate(length(min = 4))]
+    #[validate(length(min = 2))]
     nickname: String,
     #[validate(length(min = 1))]
     regions: String,

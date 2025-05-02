@@ -15,12 +15,15 @@ pub async fn get_interests(
         None => "".to_string(),
     };
     let query = format!(
-        r#"SELECT c.id as category_id, c.name as category_name,
+        r#"
+        SELECT c.id as category_id, c.name as category_name,
             COALESCE(json_agg(i), '[]'::json) as interests
-         FROM tb_interest i 
+        FROM tb_interest i 
             JOIN tb_interest_category c ON c.id = i.category_id
         {}
-         GROUP BY c.id"#,
+        GROUP BY c.id
+        ORDER BY c.id
+        "#,
         where_qry
     );
 
