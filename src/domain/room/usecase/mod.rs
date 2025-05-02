@@ -104,6 +104,10 @@ pub trait RoomUsecase: Send + Sync {
         user_id: i64,
         room_id: i32,
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
+    async fn read_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
+    async fn read_no_hearts_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>>;
+    async fn send_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>>;
+    async fn send_no_heart(&self, user_id: i64) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> RoomUsecase for RoomUsecaseImpl<T>
@@ -289,5 +293,28 @@ where
         room_id: i32,
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>> {
         self.repository.get_secret_hearts(user_id, room_id).await
+    }
+
+    async fn read_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>> {
+        self.repository.get_unsend_secrets().await
+    }
+
+    async fn read_no_hearts_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>> {
+        self.repository.get_no_heart_secrets().await
+    }
+
+    async fn send_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>> {
+        // target_id 받아서 처리
+        self.repository.update_secret_heart(secret_heart_id).await?;
+
+        // 푸시알림 발송
+        tracing::info!("[푸시] 알림 발송 - 비밀속마음");
+        Ok(())
+    }
+
+    async fn send_no_heart(&self, user_id: i64) -> Result<(), Arc<CustomError>> {
+        tracing::info!("[푸시] 알림 발송 - 비밀속마음 없음 대상: {}", user_id);
+
+        Ok(())
     }
 }

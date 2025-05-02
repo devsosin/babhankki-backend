@@ -10,7 +10,8 @@ use question::{
 };
 use secret::{
     create::create_secret_heart,
-    read::{read_secret, read_secret_hearts},
+    read::{read_no_hearts_secrets, read_secret, read_secret_hearts, read_unsend_secrets},
+    update::{send_no_heart, send_secret_heart},
 };
 use sqlx::PgPool;
 
@@ -32,6 +33,7 @@ mod question {
 mod secret {
     pub mod create;
     pub mod read;
+    pub mod update;
 }
 
 use create::create_content_rooms;
@@ -71,7 +73,6 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
             get(read_selso_vote::<RoomUsecaseImpl<RoomRepoImpl>>),
         );
     let question_router = Router::new()
-        // read_questions
         .route("/", get(read_questions::<RoomUsecaseImpl<RoomRepoImpl>>))
         .route(
             "/",
@@ -91,6 +92,24 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
         .route(
             "/hearts",
             get(read_secret_hearts::<RoomUsecaseImpl<RoomRepoImpl>>),
+        );
+
+    let admin_secret_router = Router::new()
+        .route(
+            "/secret/unsend",
+            get(read_unsend_secrets::<RoomUsecaseImpl<RoomRepoImpl>>),
+        )
+        .route(
+            "/secret/no-heart",
+            get(read_no_hearts_secrets::<RoomUsecaseImpl<RoomRepoImpl>>),
+        )
+        .route(
+            "/secret/send/{secret_heart_id}",
+            put(send_secret_heart::<RoomUsecaseImpl<RoomRepoImpl>>),
+        )
+        .route(
+            "/secret/send/no-heart/{user_id}",
+            put(send_no_heart::<RoomUsecaseImpl<RoomRepoImpl>>),
         );
 
     let room_router = Router::new()
@@ -120,5 +139,6 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router {
                 .nest("/question", question_router)
                 .nest("/secret", secret_router),
         )
+        .merge(admin_secret_router)
         .layer(Extension(Arc::new(usecase)))
 }

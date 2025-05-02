@@ -5,8 +5,9 @@ use question::{
 };
 use secret::{
     get_by_room_id::get_secret,
-    get_list::get_secret_hearts,
+    get_list::{get_no_heart_secrets, get_secret_hearts, get_unsend_secrets},
     save::{save_secret, save_secret_heart},
+    update::update_secret_heart,
 };
 use selso::{
     get_by_user_id::{get_selso_quiz, get_selso_vote},
@@ -33,6 +34,7 @@ mod secret {
     pub mod get_by_room_id;
     pub mod get_list;
     pub mod save;
+    pub mod update;
 }
 
 mod entity;
@@ -109,6 +111,9 @@ pub trait RoomRepository: Send + Sync {
         user_id: i64,
         room_id: i32,
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
+    async fn get_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
+    async fn get_no_heart_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>>;
+    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>>;
 }
 
 impl RoomRepoImpl {
@@ -244,5 +249,17 @@ impl RoomRepository for RoomRepoImpl {
         room_id: i32,
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>> {
         get_secret_hearts(&self.pool, user_id, room_id).await
+    }
+
+    async fn get_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>> {
+        get_unsend_secrets(&self.pool).await
+    }
+
+    async fn get_no_heart_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>> {
+        get_no_heart_secrets(&self.pool).await
+    }
+
+    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>> {
+        update_secret_heart(&self.pool, secret_heart_id).await
     }
 }

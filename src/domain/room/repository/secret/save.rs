@@ -41,18 +41,20 @@ pub async fn save_secret_heart(
     room_id: i32,
     secret_heart: SecretHeart,
 ) -> Result<i64, Arc<CustomError>> {
-    // target_id가 group에 존재해야함
+    // 테스트 필요
     let result = sqlx::query(
         r#"
-        WITH AuthorityCheck AS (
-            SELECT 1 
+        WITH ValidationCheck AS (
+            SELECT COUNT(id) AS cnt
             FROM tb_group
-            WHERE user_id = $3 
-                AND matching_id = (SELECT matching_id FROM tb_room WHERE id = $1)
+            WHERE matching_id = (SELECT matching_id FROM tb_room WHERE id = $1)
+                AND user_id IN ($3, $4)
         )
+        -- Duplicate Check (secret_id, user_id unique 추가함)
         INSERT INTO tb_secret_heart(secret_id, user_id, target_id, appeal, reason) 
             SELECT $2, $3, $4, $5, $6
-            FROM AuthorityCheck
+            FROM ValidationCheck
+            WHERE cnt = 2
             RETURNING id
     "#,
     )
@@ -70,6 +72,7 @@ pub async fn save_secret_heart(
 
         let err = match e {
             sqlx::Error::Database(_) => CustomError::DatabaseError(e),
+            sqlx::Error::RowNotFound => CustomError::ValidationError("SecretHeart".to_string()),
             _ => CustomError::Unexpected(e.into()),
         };
         Arc::new(err)
