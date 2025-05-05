@@ -4,25 +4,25 @@ use sqlx::PgPool;
 
 use crate::global::{constants::DeleteResult, errors::CustomError};
 
-pub async fn delete_question(pool: &PgPool, question_id: i32) -> Result<(), Arc<CustomError>> {
+pub async fn delete_answer(pool: &PgPool, answer_id: i32) -> Result<(), Arc<CustomError>> {
     let result = sqlx::query_as::<_, DeleteResult>(
         r"
-        WITH DeleteQuestion AS (
-            DELETE FROM tb_review_question
+        WITH DeleteAnswer AS (
+            DELETE FROM tb_review_answer
             WHERE id = $1
             RETURNING id
         )
         SELECT 
             true AS is_exist,
             true AS is_authorized,
-            (SELECT COUNT(*) FROM DeleteQuestion) AS delete_count
+            (SELECT COUNT(*) FROM DeleteAnswer) AS delete_count
         ",
     )
-    .bind(question_id)
+    .bind(answer_id)
     .fetch_one(pool)
     .await
     .map_err(|e| {
-        let err_msg = format!("Error(DeleteReviewQuestion {}): {:?}", question_id, &e);
+        let err_msg = format!("Error(DeleteReviewAnswer {}): {:?}", answer_id, &e);
         tracing::error!("{}", err_msg);
 
         let err = match e {
@@ -33,9 +33,7 @@ pub async fn delete_question(pool: &PgPool, question_id: i32) -> Result<(), Arc<
     })?;
 
     if result.get_count() == 0 {
-        return Err(Arc::new(CustomError::NotFound(
-            "ReviewQuestion".to_string(),
-        )));
+        return Err(Arc::new(CustomError::NotFound("ReviewAnswer".to_string())));
     }
 
     Ok(())

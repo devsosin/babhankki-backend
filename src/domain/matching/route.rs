@@ -12,10 +12,7 @@ use crate::AppState;
 use super::{
     handler::{
         create::create_matching,
-        group::{
-            create::create_group, delete::delete_group, read::read_group_members,
-            update::update_group,
-        },
+        group::{create::create_group, delete::delete_group, update::update_group},
         read::{read_matching, read_matchings, read_matchings_with_month, read_near_matching},
     },
     repository::MatchingRepoImpl,
@@ -60,10 +57,6 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
         .route(
             "/{matching_id}",
             put(update_group::<MatchingUsecaseImpl<MatchingRepoImpl>>),
-        )
-        .route(
-            "/{matching_id}",
-            get(read_group_members::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         );
 
     Router::new()

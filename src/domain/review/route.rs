@@ -11,11 +11,10 @@ use crate::AppState;
 
 use super::{
     handler::{
-        create::create_review,
-        question::{
-            create::create_question, delete::delete_question, read::read_questions,
-            update::update_question,
+        answer::{
+            create::create_answer, delete::delete_answer, read::read_answers, update::update_answer,
         },
+        create::create_review,
         read::read_reviews,
     },
     repository::ReviewRepoImpl,
@@ -26,22 +25,19 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
     let repository = ReviewRepoImpl::new(pool.clone());
     let usecase = ReviewUsecaseImpl::new(repository);
 
-    let question_router = Router::new()
+    let answer_router = Router::new()
         .route(
             "/",
-            post(create_question::<ReviewUsecaseImpl<ReviewRepoImpl>>),
+            post(create_answer::<ReviewUsecaseImpl<ReviewRepoImpl>>),
+        )
+        .route("/", get(read_answers::<ReviewUsecaseImpl<ReviewRepoImpl>>))
+        .route(
+            "/{answer_id}",
+            delete(delete_answer::<ReviewUsecaseImpl<ReviewRepoImpl>>),
         )
         .route(
-            "/",
-            get(read_questions::<ReviewUsecaseImpl<ReviewRepoImpl>>),
-        )
-        .route(
-            "/{question_id}",
-            delete(delete_question::<ReviewUsecaseImpl<ReviewRepoImpl>>),
-        )
-        .route(
-            "/{question_id}",
-            put(update_question::<ReviewUsecaseImpl<ReviewRepoImpl>>),
+            "/{answer_id}",
+            put(update_answer::<ReviewUsecaseImpl<ReviewRepoImpl>>),
         );
 
     let review_router = Router::new()
@@ -53,6 +49,6 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
 
     Router::new()
         .merge(review_router)
-        .nest("/question", question_router)
+        .nest("/answer", answer_router)
         .layer(Extension(Arc::new(usecase)))
 }

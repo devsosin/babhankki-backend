@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
+// nickname, profile image
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct RoomResponse {
     numbers: HashMap<i64, i32>,

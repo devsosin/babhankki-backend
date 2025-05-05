@@ -16,8 +16,8 @@ pub struct Matching {
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub enum MatchingStatus {
-    WAIT,    // 식당 공개 전
-    PREOPEN, // 식당 공개 (당일)
+    WAIT,    // 확정 전
+    CONFIRM, // 확정
     OPEN,    // 사전 채팅방 생성
     FINISH,  // 종료
 }
@@ -30,8 +30,8 @@ impl FromStr for MatchingStatus {
             "wait" => {
                 return Ok(MatchingStatus::WAIT);
             }
-            "preopen" => {
-                return Ok(MatchingStatus::PREOPEN);
+            "confirm" => {
+                return Ok(MatchingStatus::CONFIRM);
             }
             "open" => {
                 return Ok(MatchingStatus::OPEN);
@@ -40,6 +40,17 @@ impl FromStr for MatchingStatus {
                 return Ok(MatchingStatus::FINISH);
             }
             _ => return Err(CustomError::ValidationError("MatchingStatus".to_string())),
+        }
+    }
+}
+
+impl ToString for MatchingStatus {
+    fn to_string(&self) -> String {
+        match self {
+            MatchingStatus::WAIT => "wait".to_string(),
+            MatchingStatus::CONFIRM => "confirm".to_string(),
+            MatchingStatus::OPEN => "open".to_string(),
+            MatchingStatus::FINISH => "finish".to_string(),
         }
     }
 }

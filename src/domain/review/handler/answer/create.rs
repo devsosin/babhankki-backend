@@ -6,7 +6,7 @@ use serde::Serialize;
 use validator::Validate;
 
 use crate::{
-    domain::review::{dto::question::request::NewReviewQuestion, usecase::ReviewUsecase},
+    domain::review::{dto::answer::request::NewReviewAnswer, usecase::ReviewUsecase},
     global::{errors::CustomError, response::DataResponse},
     middleware::auth::AuthInfo,
 };
@@ -16,10 +16,10 @@ struct CreateQuestionResponse {
     review_question_id: i32,
 }
 
-pub async fn create_question<T>(
+pub async fn create_answer<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Json(new_question): Json<NewReviewQuestion>,
+    Json(new_answer): Json<NewReviewAnswer>,
 ) -> impl IntoResponse
 where
     T: ReviewUsecase,
@@ -28,11 +28,11 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
-    if let Err(e) = new_question.validate() {
+    if let Err(e) = new_answer.validate() {
         return CustomError::ValidationError(e.to_string()).into_response();
     }
 
-    match usecase.create_question(&new_question).await {
+    match usecase.create_answer(&new_answer).await {
         Ok(id) => {
             tracing::info!("Created: {}", id);
             let response = CreateQuestionResponse {

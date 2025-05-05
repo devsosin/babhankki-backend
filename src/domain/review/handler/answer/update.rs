@@ -8,10 +8,10 @@ use crate::{
     middleware::auth::AuthInfo,
 };
 
-pub async fn update_question<T>(
+pub async fn update_answer<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(question_id): Path<i32>,
+    Path(answer_id): Path<i32>,
 ) -> impl IntoResponse
 where
     T: ReviewUsecase,
@@ -20,7 +20,7 @@ where
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
 
-    match usecase.update_question(question_id).await {
+    match usecase.update_answer(answer_id).await {
         Ok(_) => (StatusCode::OK, default_response()).into_response(),
         Err(err) => err.as_ref().into_response(),
     }

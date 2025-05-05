@@ -6,17 +6,36 @@ pub struct Review {
     id: Option<i64>,
     user_id: i64,
     matching_id: i32,
+    rating: i32,
+
+    is_good_restaurant: bool,
+    restaurant_prefer_ids: Vec<i32>,
+    restaurant_feedback: String,
+
     prefer_id: Option<i64>,
     feedback: String,
     created_at: Option<NaiveDateTime>,
 }
 
 impl Review {
-    pub fn new(user_id: i64, matching_id: i32, prefer_id: Option<i64>, feedback: String) -> Self {
+    pub fn new(
+        user_id: i64,
+        matching_id: i32,
+        rating: i32,
+        is_good_restaurant: bool,
+        restaurant_prefer_ids: Vec<i32>,
+        restaurant_feedback: String,
+        prefer_id: Option<i64>,
+        feedback: String,
+    ) -> Self {
         Self {
             id: None,
             user_id,
             matching_id,
+            rating,
+            is_good_restaurant,
+            restaurant_prefer_ids,
+            restaurant_feedback,
             prefer_id,
             feedback,
             created_at: None,
@@ -30,6 +49,18 @@ impl Review {
     pub fn get_matching_id(&self) -> i32 {
         self.matching_id
     }
+    pub fn get_rating(&self) -> i32 {
+        self.rating
+    }
+    pub fn get_is_good_restaurant(&self) -> bool {
+        self.is_good_restaurant
+    }
+    pub fn get_restaurant_prefer_ids(&self) -> &Vec<i32> {
+        &self.restaurant_prefer_ids
+    }
+    pub fn get_restaurant_feedback(&self) -> &str {
+        &self.restaurant_feedback
+    }
 
     pub fn get_prefer_id(&self) -> Option<i64> {
         self.prefer_id
@@ -41,58 +72,24 @@ impl Review {
 }
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
-pub struct ReviewQuestion {
-    id: Option<i32>,
-    question: String,
-    answers: String,
-    is_active: Option<bool>,
-    created_at: Option<NaiveDateTime>,
-}
-
-impl ReviewQuestion {
-    pub fn new(question: String, answers: String) -> Self {
-        Self {
-            id: None,
-            question,
-            answers,
-            is_active: None,
-            created_at: None,
-        }
-    }
-
-    pub fn get_question(&self) -> &str {
-        &self.question
-    }
-
-    pub fn get_answers(&self) -> &str {
-        &self.answers
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct ReviewAnswer {
     id: Option<i64>,
-    review_id: Option<i64>,
-    question_id: i32,
+    is_good: bool,
     answer: String,
+    is_active: Option<bool>,
 }
 
 impl ReviewAnswer {
-    pub fn new(question_id: i32, answer: String) -> Self {
+    pub fn new(is_good: bool, answer: String) -> Self {
         Self {
             id: None,
-            review_id: None,
-            question_id,
+            is_good,
             answer,
+            is_active: None,
         }
     }
-
-    pub fn get_review_id(&self) -> Option<i64> {
-        self.review_id
-    }
-
-    pub fn get_question_id(&self) -> i32 {
-        self.question_id
+    pub fn is_good(&self) -> bool {
+        self.is_good
     }
 
     pub fn get_answer(&self) -> &str {

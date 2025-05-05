@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::matching::dto::{
     group::response::GroupMemberResponse,
-    response::{MatchingResponse, MatchingReview, Restaurant},
+    response::{MatchingResponse, MatchingReview, Restaurant, Room},
 };
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
@@ -59,6 +59,9 @@ pub struct NearMatchingResult {
     rst_image_key: Option<String>,
     rst_city: Option<String>,
     rst_region: Option<String>,
+
+    room_id: Option<i32>,
+    room_created_at: Option<NaiveDateTime>,
 }
 
 impl NearMatchingResult {
@@ -87,6 +90,14 @@ impl NearMatchingResult {
         };
         None
     }
+
+    pub fn get_room(&self) -> Option<Room> {
+        if let Some(room_id) = self.room_id {
+            return Some(Room::new(room_id, self.room_created_at.unwrap()));
+        }
+
+        None
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
@@ -103,9 +114,9 @@ pub struct MatchingDetailResult {
     rst_region: Option<String>,
 
     review_id: Option<i32>,
-    // 닉네임 추적 못하게 하려면 문자열로 넣는게 맞는듯? entity 변경해야되나
-    prefer_nickname: Option<String>,
-    prefer_image_key: Option<String>,
+    rating: i32,
+    is_good_restaurant: bool,
+    prefer_id: Option<i64>,
     feedback: String,
     review_created_at: Option<NaiveDateTime>,
 }
@@ -141,8 +152,9 @@ impl MatchingDetailResult {
         if let Some(review_id) = self.review_id {
             return Some(MatchingReview::new(
                 review_id,
-                self.prefer_nickname.as_ref().unwrap().to_string(),
-                self.prefer_image_key.as_ref().unwrap().to_string(),
+                self.rating,
+                self.is_good_restaurant,
+                self.prefer_id.is_some(),
                 self.feedback.to_string(),
                 self.review_created_at.unwrap(),
             ));

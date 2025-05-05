@@ -1,21 +1,19 @@
 use sqlx::PgPool;
 use std::sync::Arc;
+use update::update_matching;
 
 use crate::global::errors::CustomError;
 
-use super::entity::{Matching, MatchingGroup};
+use super::entity::{Matching, MatchingStatus};
 use entity::{GroupResult, MatchingDetailResult, MatchingResult, NearMatchingResult};
 use get_by_id::get_matching;
 use get_list::{get_matchings, get_matchings_with_month};
 use get_near::get_near_matching;
-use group::{
-    delete::delete_group, get_list::get_group_members, save::save_group, update::update_group,
-};
+use group::{delete::delete_group, save::save_group, update::update_group};
 use save::save_matching;
 
 mod group {
     pub mod delete;
-    pub mod get_list;
     pub mod save;
     pub mod update;
 }
@@ -25,6 +23,7 @@ mod get_by_id;
 mod get_list;
 mod get_near;
 mod save;
+mod update;
 
 pub struct MatchingRepoImpl {
     pool: Arc<PgPool>,
@@ -48,14 +47,13 @@ pub trait MatchingRepository: Send + Sync {
     async fn get_near_matching(&self, user_id: i64)
     -> Result<NearMatchingResult, Arc<CustomError>>;
 
-    async fn save_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>>;
-    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
-    async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
-    async fn get_group_members(
+    async fn save_group(
         &self,
         user_id: i64,
         matching_id: i32,
-    ) -> Result<Vec<GroupResult>, Arc<CustomError>>;
+    ) -> Result<(i64, bool), Arc<CustomError>>;
+    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
 }
 
 impl MatchingRepoImpl {
@@ -85,24 +83,45 @@ impl MatchingRepository for MatchingRepoImpl {
         get_matching(&self.pool, user_id, matching_id).await
     }
 
-    async fn save_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>> {
-        save_group(&self.pool, user_id, matching_id).await
+    async fn save_group(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+    ) -> Result<(i64, bool), Arc<CustomError>> {
+        let mut transaction = match self.pool.begin().await {
+            Ok(tr) => tr,
+            Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
+        };
+
+        let id = save_group(&mut transaction, user_id, matching_id).await?;
+        let mut need_push = true;
+        if let Err(_) =
+            update_matching(&mut transaction, matching_id, MatchingStatus::CONFIRM).await
+        {
+            need_push = false;
+        }
+
+        // 룸 있으면 번호 추가 부여
+
+        Ok((id, need_push))
     }
 
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
-        delete_group(&self.pool, user_id, matching_id).await
+        let mut transaction = match self.pool.begin().await {
+            Ok(tr) => tr,
+            Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
+        };
+        delete_group(&self.pool, user_id, matching_id).await?;
+
+        // 5명 아래가 되면 확정 취소
+        let _ = update_matching(&mut transaction, matching_id, MatchingStatus::WAIT).await;
+
+        // 룸 있으면 해당 번호 삭제
+        Ok(())
     }
 
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
         update_group(&self.pool, user_id, matching_id).await
-    }
-
-    async fn get_group_members(
-        &self,
-        user_id: i64,
-        matching_id: i32,
-    ) -> Result<Vec<GroupResult>, Arc<CustomError>> {
-        get_group_members(&self.pool, user_id, matching_id).await
     }
 
     async fn get_near_matching(

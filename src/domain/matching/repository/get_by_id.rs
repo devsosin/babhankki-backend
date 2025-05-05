@@ -15,9 +15,11 @@ pub async fn get_matching(
     let matching = sqlx::query_as::<_, MatchingDetailResult>(
         "
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
+
             r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, 
             r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
-            rv.id as review_id, u.nickname as prefer_nickname, p.image_key as prefer_image_key,
+
+            rv.id as review_id, rv.is_good_restaurant,
             rv.feedback as feedback, rv.created_at as review_created_at
         FROM tb_matching m
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1

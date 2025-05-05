@@ -1,12 +1,11 @@
 use std::sync::Arc;
 
-use chrono::{FixedOffset, NaiveTime, Utc};
+use chrono::Utc;
 
 use crate::global::errors::CustomError;
 
 use super::{
     dto::{
-        group::response::GroupMemberResponse,
         request::NewMatching,
         response::{MatchingDetail, MatchingResponse},
     },
@@ -47,11 +46,6 @@ pub trait MatchingUsecase: Send + Sync {
     async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
-    async fn get_group_members(
-        &self,
-        user_id: i64,
-        matching_id: i32,
-    ) -> Result<Vec<GroupMemberResponse>, Arc<CustomError>>;
 
     async fn get_nearby_matching(&self, user_id: i64) -> Result<MatchingDetail, Arc<CustomError>>;
 }
@@ -80,9 +74,6 @@ where
             .map(|m| m.to_response())
             .collect::<Vec<MatchingResponse>>();
 
-        // 결과값 정렬 되는지 확인
-        // matchings.sort_by(|a, b| a.get_target_dt().cmp(&b.get_target_dt()));
-
         Ok(matchings)
     }
 
@@ -93,7 +84,6 @@ where
     ) -> Result<MatchingDetail, Arc<CustomError>> {
         match self.repository.get_matching(user_id, matching_id).await {
             Ok(matching_result) => {
-                // 해당 날짜 아니면 식당 공개 x
                 let mut rst = matching_result.get_restaurant();
                 if Utc::now().date_naive() < matching_result.get_target_dt() {
                     rst = None;
@@ -118,7 +108,14 @@ where
     }
 
     async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>> {
-        self.repository.save_group(user_id, matching_id).await
+        let (id, need_push) = self.repository.save_group(user_id, matching_id).await?;
+
+        if need_push {
+            tracing::info!("확정 푸시 알림 발송 필요")
+            // 푸시 알림 발송
+        }
+
+        Ok(id)
     }
 
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
@@ -129,42 +126,15 @@ where
         self.repository.update_group(user_id, matching_id).await
     }
 
-    async fn get_group_members(
-        &self,
-        user_id: i64,
-        matching_id: i32,
-    ) -> Result<Vec<GroupMemberResponse>, Arc<CustomError>> {
-        let members = self
-            .repository
-            .get_group_members(user_id, matching_id)
-            .await?
-            .iter()
-            .map(|r| r.to_response())
-            .collect();
-
-        Ok(members)
-    }
-
     async fn get_nearby_matching(&self, user_id: i64) -> Result<MatchingDetail, Arc<CustomError>> {
-        const SEOUL_GMT: i32 = 9 * 60 * 60;
-
         let matching_result = self.repository.get_near_matching(user_id).await?;
-        // let mut chatroom = matching_result.get_chatroom();
-
-        // if Utc::now()
-        //     .with_timezone(&FixedOffset::east_opt(SEOUL_GMT).unwrap())
-        //     .time()
-        //     < NaiveTime::from_hms_milli_opt(18, 30, 0, 0).unwrap()
-        // {
-        //     chatroom = None;
-        // }
 
         return Ok(MatchingDetail::from_matching(
             matching_result.get_id() as i64,
             matching_result.get_status(),
             matching_result.get_target_dt(),
             matching_result.get_restaurant(),
-            None,
+            matching_result.get_room(),
             None,
         ));
     }

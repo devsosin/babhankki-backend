@@ -3,8 +3,8 @@ use std::sync::Arc;
 use crate::global::errors::CustomError;
 
 use super::{
-    dto::{question::request::NewReviewQuestion, request::NewReview},
-    entity::{Review, ReviewQuestion},
+    dto::{answer::request::NewReviewAnswer, request::NewReview},
+    entity::{Review, ReviewAnswer},
     repository::ReviewRepository,
 };
 
@@ -26,17 +26,14 @@ where
 
 pub trait ReviewUsecase: Send + Sync {
     // reqDto, resDto
-    async fn create_question(
-        &self,
-        new_question: &NewReviewQuestion,
-    ) -> Result<i32, Arc<CustomError>>;
+    async fn create_answer(&self, new_answer: &NewReviewAnswer) -> Result<i32, Arc<CustomError>>;
 
-    async fn read_questions(
+    async fn read_answers(
         &self,
         is_active: &Option<bool>,
-    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
-    async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
-    async fn update_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
+    ) -> Result<Vec<ReviewAnswer>, Arc<CustomError>>;
+    async fn delete_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn update_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>>;
 
     async fn create_review(
         &self,
@@ -56,28 +53,23 @@ impl<T> ReviewUsecase for ReviewUsecaseImpl<T>
 where
     T: ReviewRepository,
 {
-    async fn create_question(
-        &self,
-        new_question: &NewReviewQuestion,
-    ) -> Result<i32, Arc<CustomError>> {
+    async fn create_answer(&self, new_answer: &NewReviewAnswer) -> Result<i32, Arc<CustomError>> {
         self.repository
-            .save_review_question(new_question.to_entity())
+            .save_review_answer(new_answer.to_entity())
             .await
     }
 
-    async fn read_questions(
+    async fn read_answers(
         &self,
         is_active: &Option<bool>,
-    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
-        self.repository.get_review_questions(is_active).await
+    ) -> Result<Vec<ReviewAnswer>, Arc<CustomError>> {
+        self.repository.get_review_answers(is_active).await
     }
-
-    async fn delete_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
-        self.repository.delete_review_question(question_id).await
+    async fn delete_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>> {
+        self.repository.delete_review_answer(answer_id).await
     }
-
-    async fn update_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
-        self.repository.update_review_question(question_id).await
+    async fn update_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>> {
+        self.repository.update_review_answer(answer_id).await
     }
 
     async fn create_review(
@@ -87,10 +79,7 @@ where
         new_review: &NewReview,
     ) -> Result<i64, Arc<CustomError>> {
         self.repository
-            .save_review(
-                new_review.to_review_entity(user_id, matching_id),
-                new_review.to_answer_entities(),
-            )
+            .save_review(new_review.to_entity(user_id, matching_id))
             .await
     }
 

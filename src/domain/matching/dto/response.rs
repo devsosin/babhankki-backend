@@ -5,6 +5,7 @@ use serde::Serialize;
 
 use crate::global::errors::CustomError;
 
+// 목록 response
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub struct MatchingResponse {
     id: i64,
@@ -12,6 +13,7 @@ pub struct MatchingResponse {
     target_dt: NaiveDate,
     is_participated: bool,
     restaurant: Restaurant,
+    // 참가자 성향? 빠질 수 있음
     participants: Vec<String>,
 }
 
@@ -35,13 +37,14 @@ impl MatchingResponse {
     }
 }
 
+// 상세 response
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub struct MatchingDetail {
     id: Option<i64>,
     status: MatchingStatus,
     target_dt: Option<NaiveDate>,
     restaurant: Option<Restaurant>,
-    chatroom: Option<ChatRoom>,
+    room: Option<Room>,
     review: Option<MatchingReview>,
 }
 
@@ -52,7 +55,7 @@ impl MatchingDetail {
             status: MatchingStatus::NONE,
             target_dt: None,
             restaurant: None,
-            chatroom: None,
+            room: None,
             review: None,
         }
     }
@@ -62,7 +65,7 @@ impl MatchingDetail {
         status: &str,
         target_dt: NaiveDate,
         restaurant: Option<Restaurant>,
-        chatroom: Option<ChatRoom>,
+        room: Option<Room>,
         review: Option<MatchingReview>,
     ) -> Self {
         // 식당 정보 확인
@@ -71,7 +74,7 @@ impl MatchingDetail {
             status: MatchingStatus::from_str(status).unwrap(),
             target_dt: Some(target_dt),
             restaurant,
-            chatroom,
+            room,
             review,
         }
     }
@@ -80,15 +83,10 @@ impl MatchingDetail {
 // status 다시 정의
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub enum MatchingStatus {
-    // 확정 전
-    WAIT,
-    // 매칭 없음
     NONE,
-    // 사전 채팅방 생성
-    PREOPEN,
-    // 진행 중
+    WAIT,
+    CONFIRM,
     OPEN,
-    // 진행 중 (사실 여기서 끝날때까지 진행중은 없을듯)
     FINISH,
 }
 
@@ -98,7 +96,7 @@ impl FromStr for MatchingStatus {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
             "wait" => Ok(MatchingStatus::WAIT),
-            "preopen" => Ok(MatchingStatus::PREOPEN),
+            "confirm" => Ok(MatchingStatus::CONFIRM),
             "open" => Ok(MatchingStatus::OPEN),
             "finish" => Ok(MatchingStatus::FINISH),
             _ => Ok(MatchingStatus::NONE),
@@ -148,12 +146,12 @@ impl Restaurant {
 }
 
 #[derive(Debug, Serialize, PartialEq, Clone)]
-pub struct ChatRoom {
+pub struct Room {
     id: i32,
     created_at: NaiveDateTime,
 }
 
-impl ChatRoom {
+impl Room {
     pub fn new(id: i32, created_at: NaiveDateTime) -> Self {
         Self { id, created_at }
     }
@@ -162,8 +160,15 @@ impl ChatRoom {
 #[derive(Debug, Serialize, PartialEq, Clone)]
 pub struct MatchingReview {
     id: i32,
-    prefer_nickname: String,
-    prefer_image_key: String,
+
+    // 별점
+    rating: i32,
+
+    // 식당 선호여부
+    is_prefer_restaurant: bool,
+    // 메이트 선호여부
+    is_prefer_mate: bool,
+
     feedback: String,
     created_at: NaiveDateTime,
 }
@@ -171,15 +176,17 @@ pub struct MatchingReview {
 impl MatchingReview {
     pub fn new(
         id: i32,
-        prefer_nickname: String,
-        prefer_image_key: String,
+        rating: i32,
+        is_prefer_restaurant: bool,
+        is_prefer_mate: bool,
         feedback: String,
         created_at: NaiveDateTime,
     ) -> Self {
         Self {
             id,
-            prefer_nickname,
-            prefer_image_key,
+            rating,
+            is_prefer_restaurant,
+            is_prefer_mate,
             feedback,
             created_at,
         }

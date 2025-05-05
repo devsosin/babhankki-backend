@@ -12,9 +12,11 @@ pub async fn delete_group(
     let result = sqlx::query_as::<_, DeleteResult>(
         r"
         WITH GroupExists AS (
-            SELECT id, user_id
-            FROM tb_group
-            WHERE matching_id = $2
+            SELECT g.id, g.user_id
+            FROM tb_group g
+                JOIN tb_matching m ON m.id = g.matching_id AND m.id = $2
+                -- 해당일까지만 취소가능
+            WHERE m.target_dt <= CURRENT_DATE
         ),
         AuthorityCheck AS (
             SELECT id, user_id

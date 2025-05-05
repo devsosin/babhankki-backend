@@ -1,6 +1,6 @@
 mod entity;
 mod dto {
-    pub mod question {
+    pub mod answer {
         pub mod request;
     }
     pub(super) mod request;

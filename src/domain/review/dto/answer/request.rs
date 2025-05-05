@@ -1,23 +1,18 @@
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
-use crate::domain::review::entity::ReviewQuestion;
+use crate::domain::review::entity::ReviewAnswer;
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
-pub struct NewReviewQuestion {
+pub struct NewReviewAnswer {
+    is_good: bool,
     #[validate(length(min = 2))]
-    question: String,
-    #[validate(length(min = 2))]
-    answers: String,
+    answer: String,
 }
 
-impl NewReviewQuestion {
-    pub fn to_entity(&self) -> ReviewQuestion {
-        ReviewQuestion::new(self.question.to_string(), self.answers.to_string())
-    }
-
-    pub fn get_question(&self) -> &str {
-        &self.question
+impl NewReviewAnswer {
+    pub fn to_entity(&self) -> ReviewAnswer {
+        ReviewAnswer::new(self.is_good, self.answer.to_string())
     }
 }
 

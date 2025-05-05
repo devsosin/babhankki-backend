@@ -3,24 +3,19 @@ use std::sync::Arc;
 
 use crate::global::errors::CustomError;
 
-use super::entity::{Review, ReviewAnswer, ReviewQuestion};
+use super::entity::{Review, ReviewAnswer};
 
-use answer::save::save_answers;
-use get_list::get_reviews;
-use question::{
-    delete::delete_question, get_list::get_questions, save::save_question, update::update_question,
+use answer::{
+    delete::delete_answer, get_list::get_answers, save::save_answer, update::update_answer,
 };
+use get_list::get_reviews;
 use save::save_review;
 
-mod question {
+mod answer {
     pub mod delete;
     pub mod get_list;
     pub mod save;
     pub mod update;
-}
-
-mod answer {
-    pub mod save;
 }
 
 mod get_list;
@@ -33,20 +28,15 @@ pub struct ReviewRepoImpl {
 // pagination struct
 
 pub trait ReviewRepository: Send + Sync {
-    async fn save_review_question(&self, question: ReviewQuestion)
-    -> Result<i32, Arc<CustomError>>;
-    async fn get_review_questions(
+    async fn save_review_answer(&self, question: ReviewAnswer) -> Result<i32, Arc<CustomError>>;
+    async fn get_review_answers(
         &self,
         is_active: &Option<bool>,
-    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>>;
-    async fn update_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
-    async fn delete_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>>;
+    ) -> Result<Vec<ReviewAnswer>, Arc<CustomError>>;
+    async fn update_review_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn delete_review_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>>;
 
-    async fn save_review(
-        &self,
-        review: Review,
-        answers: Vec<ReviewAnswer>,
-    ) -> Result<i64, Arc<CustomError>>;
+    async fn save_review(&self, review: Review) -> Result<i64, Arc<CustomError>>;
     async fn get_reviews(
         &self,
         user_id: i64,
@@ -62,40 +52,27 @@ impl ReviewRepoImpl {
 }
 
 impl ReviewRepository for ReviewRepoImpl {
-    async fn save_review_question(
-        &self,
-        question: ReviewQuestion,
-    ) -> Result<i32, Arc<CustomError>> {
-        save_question(&self.pool, question).await
+    async fn save_review_answer(&self, answer: ReviewAnswer) -> Result<i32, Arc<CustomError>> {
+        save_answer(&self.pool, answer).await
     }
 
-    async fn delete_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
-        delete_question(&self.pool, question_id).await
+    async fn delete_review_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>> {
+        delete_answer(&self.pool, answer_id).await
     }
 
-    async fn get_review_questions(
+    async fn get_review_answers(
         &self,
         is_active: &Option<bool>,
-    ) -> Result<Vec<ReviewQuestion>, Arc<CustomError>> {
-        get_questions(&self.pool, is_active).await
+    ) -> Result<Vec<ReviewAnswer>, Arc<CustomError>> {
+        get_answers(&self.pool, is_active).await
     }
 
-    async fn update_review_question(&self, question_id: i32) -> Result<(), Arc<CustomError>> {
-        update_question(&self.pool, question_id).await
+    async fn update_review_answer(&self, answer_id: i32) -> Result<(), Arc<CustomError>> {
+        update_answer(&self.pool, answer_id).await
     }
 
-    async fn save_review(
-        &self,
-        review: Review,
-        answers: Vec<ReviewAnswer>,
-    ) -> Result<i64, Arc<CustomError>> {
-        let mut transaction = match self.pool.begin().await {
-            Ok(tr) => tr,
-            Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
-        };
-        let review_id = save_review(&mut transaction, review).await?;
-        save_answers(&mut transaction, review_id, answers).await?;
-        return Ok(review_id);
+    async fn save_review(&self, review: Review) -> Result<i64, Arc<CustomError>> {
+        save_review(&self.pool, review).await
     }
 
     async fn get_reviews(

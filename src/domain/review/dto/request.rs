@@ -1,50 +1,40 @@
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
-use crate::domain::review::entity::{Review, ReviewAnswer};
+use crate::domain::review::entity::Review;
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewReview {
     #[validate(length(min = 2))]
     feedback: String,
 
+    #[validate(range(min = 1, max = 5))]
+    rating: i32,
+
+    is_good_restaurant: bool,
+    restaurant_prefer_ids: Vec<i32>,
+    restaurant_feedback: String,
+
     #[validate(range(min = 1))]
     prefer_id: Option<i64>,
-
-    #[validate(nested)]
-    answers: Vec<NewReviewAnswer>,
 }
 
 impl NewReview {
-    pub fn to_review_entity(&self, user_id: i64, matching_id: i32) -> Review {
+    pub fn to_entity(&self, user_id: i64, matching_id: i32) -> Review {
         Review::new(
             user_id,
             matching_id,
+            self.rating,
+            self.is_good_restaurant,
+            self.restaurant_prefer_ids.clone(),
+            self.restaurant_feedback.to_string(),
             self.prefer_id,
             self.feedback.to_string(),
         )
     }
 
-    pub fn to_answer_entities(&self) -> Vec<ReviewAnswer> {
-        self.answers.iter().map(|r| r.to_entity()).collect()
-    }
-
     pub fn get_feedback(&self) -> &str {
         &self.feedback
-    }
-}
-
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
-pub struct NewReviewAnswer {
-    #[validate(range(min = 1))]
-    question_id: i32,
-    #[validate(length(min = 1))]
-    answer: String,
-}
-
-impl NewReviewAnswer {
-    pub fn to_entity(&self) -> ReviewAnswer {
-        ReviewAnswer::new(self.question_id, self.answer.to_string())
     }
 }
 
