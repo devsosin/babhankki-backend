@@ -11,7 +11,7 @@ pub async fn save_push_token(
     let result = sqlx::query(
         "INSERT INTO tb_push_token (user_id, device_id, token) 
             VALUES ($1, $2, $3)
-            ON CONFLICT (file_key) DO NOTHING
+            ON CONFLICT (device_id) DO UPDATE SET token = $3
             RETURNING id;
     ",
     )
