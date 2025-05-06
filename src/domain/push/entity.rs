@@ -4,16 +4,16 @@ use serde::{Deserialize, Serialize};
 pub struct PushToken {
     id: Option<i64>,
     user_id: i64,
-    device_key: String,
+    device_id: String,
     token: String,
 }
 
 impl PushToken {
-    pub fn new(user_id: i64, device_key: String, token: String) -> Self {
+    pub fn new(user_id: i64, device_id: String, token: String) -> Self {
         Self {
             id: None,
             user_id: user_id,
-            device_key,
+            device_id,
             token,
         }
     }
@@ -31,8 +31,8 @@ impl PushToken {
         self.user_id
     }
 
-    pub fn get_device_key(&self) -> &str {
-        &self.device_key
+    pub fn get_device_id(&self) -> &str {
+        &self.device_id
     }
 
     pub fn get_token(&self) -> &str {

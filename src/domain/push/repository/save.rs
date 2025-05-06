@@ -9,14 +9,14 @@ pub async fn save_push_token(
     push_token: PushToken,
 ) -> Result<i64, Arc<CustomError>> {
     let result = sqlx::query(
-        "INSERT INTO tb_push_token (user_id, device_key, token) 
+        "INSERT INTO tb_push_token (user_id, device_id, token) 
             VALUES ($1, $2, $3)
             ON CONFLICT (file_key) DO NOTHING
             RETURNING id;
     ",
     )
     .bind(push_token.get_user_id())
-    .bind(push_token.get_device_key())
+    .bind(push_token.get_device_id())
     .bind(push_token.get_token())
     .fetch_one(pool)
     .await

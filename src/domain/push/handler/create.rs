@@ -24,7 +24,7 @@ where
     T: PushUsecase,
 {
     tracing::debug!("CALL: Create PushToken");
-    tracing::info!("Create PushToken : {}", new_push_token.get_device_key());
+    tracing::info!("Create PushToken : {}", new_push_token.get_device_id());
 
     if let Err(e) = new_push_token.validate() {
         return CustomError::ValidationError(e.to_string()).into_response();

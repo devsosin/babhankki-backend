@@ -16,7 +16,7 @@ pub async fn get_near_matching(
         r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
         
         -- 컨텐츠룸 체크
-        rm.id AS room_id, r.created_at AS room_created_at
+        rm.id AS room_id, rm.created_at AS room_created_at
         FROM tb_matching m
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
             LEFT JOIN tb_restaurant r ON m.restaurant_id = r.id
