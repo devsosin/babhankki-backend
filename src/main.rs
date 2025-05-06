@@ -64,8 +64,9 @@ use crate::domain::{
     interest::route::get_router as interest_router, matching::route::get_router as matching_router,
     notification::route::get_router as notification_router,
     personal::route::get_router as personal_router, profile::route::get_router as profile_router,
-    report::route::get_router as report_router, restaurant::route::get_router as restaurant_router,
-    review::route::get_router as review_router, room::route::get_router as room_router,
+    push::route::get_router as push_router, report::route::get_router as report_router,
+    restaurant::route::get_router as restaurant_router, review::route::get_router as review_router,
+    room::route::get_router as room_router,
 };
 use domain::notification::{repository::NotificationRepoImpl, usecase::NotificationUsecaseImpl};
 
@@ -77,7 +78,7 @@ pub struct AppState {
 }
 
 impl FromRef<AppState> for Arc<NotificationUsecaseImpl<NotificationRepoImpl>> {
-    fn from_ref(app_state: &AppState) -> Arc<NotificationUsecaseImpl<NotificationRepoImpl>> {
+    fn from_ref(app_state: &AppState) -> Self {
         app_state.notification.clone()
     }
 }
@@ -126,6 +127,7 @@ async fn main() {
     let room_router = room_router(&pool);
     let interest_router = interest_router(&pool);
     let report_router = report_router(&pool);
+    let push_router = push_router(&pool);
 
     // public router
     let public_router: Router<AppState> = Router::new().nest("/auth", auth_router);
@@ -144,6 +146,7 @@ async fn main() {
         .nest("/room", room_router)
         .nest("/interest", interest_router)
         .nest("/report", report_router)
+        .nest("/push", push_router)
         .layer(axum::middleware::from_fn_with_state(auth_config, verify))
         .layer(Extension(shared_token_manager));
 
