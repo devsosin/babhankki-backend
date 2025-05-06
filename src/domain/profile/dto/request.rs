@@ -14,7 +14,7 @@ pub struct NewProfile {
     regions: String,
     #[validate(length(equal = 4))]
     mbti: String,
-    #[validate(length(equal = 5))]
+    #[validate(length(min = 5))]
     proof_key: String,
 }
 
@@ -36,7 +36,7 @@ impl NewProfile {
 
 #[derive(Deserialize, Debug, Serialize, Clone, PartialEq, Validate)]
 pub struct NicknameCheckParam {
-    #[validate(length(min = 4))]
+    #[validate(length(min = 2))]
     nickname: Option<String>,
 }
 
