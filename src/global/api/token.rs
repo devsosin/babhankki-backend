@@ -60,7 +60,7 @@ impl TokenManager {
         let new_token = access_token_response.access_token;
         self.token = Some(new_token.clone());
         self.expires_at =
-            Some(SystemTime::now() + Duration::from_secs(access_token_response.expirese));
+            Some(SystemTime::now() + Duration::from_secs(access_token_response.expires_in));
 
         Ok(new_token)
     }
@@ -91,7 +91,7 @@ fn create_signed_jwt(service_account_key: &ServiceAccountKey) -> String {
 #[derive(serde::Deserialize)]
 struct AccessTokenResponse {
     pub access_token: String,
-    pub expirese: u64,
+    pub expires_in: u64,
 }
 
 async fn get_access_token(

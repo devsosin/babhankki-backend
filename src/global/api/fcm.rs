@@ -31,14 +31,20 @@ pub async fn send_push_notification(
         .json(&payload)
         .send()
         .await
-        .map_err(|e| CustomError::Unexpected(e.into()))?;
+        .map_err(|e| {
+            tracing::error!("send push notification error: {}", e);
+            CustomError::Unexpected(e.into())
+        })?;
 
     if res.status().is_success() {
+        tracing::info!("푸시알림 발송 성공");
         Ok(())
     } else {
+        let err_msg = res.text().await.unwrap();
+        tracing::error!("푸시알림 발송 실패 {}", &err_msg);
         Err(CustomError::Unauthorized(format!(
             "Failed to send push notification: {}",
-            res.text().await.unwrap()
+            &err_msg
         )))
     }
 }

@@ -25,8 +25,8 @@ pub async fn save_group(
             SELECT m.id, m.target_dt, COUNT(*) AS cnt
             FROM tb_matching m
                 LEFT JOIN tb_group g ON m.id = g.matching_id
-                            -- 해당일까지만 신청가능
-            WHERE m.id = $2 AND m.target_dt <= CURRENT_DATE
+                            -- 시작이전까지만 신청가능
+            WHERE m.id = $2 AND m.target_dt >= CURRENT_DATE
             GROUP BY m.id
             HAVING COUNT(*) < $3
         ),

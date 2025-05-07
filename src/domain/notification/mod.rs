@@ -1,6 +1,9 @@
 mod entity;
-mod dto {
-    pub(super) mod request;
+pub mod dto {
+    pub mod request;
+}
+pub mod constants {
+    pub mod notification;
 }
 mod handler;
 pub mod repository;

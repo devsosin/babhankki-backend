@@ -2,7 +2,14 @@ use std::sync::Arc;
 
 use chrono::Utc;
 
-use crate::global::errors::CustomError;
+use crate::{
+    domain::notification::{
+        dto::request::NewNotification,
+        repository::NotificationRepoImpl,
+        usecase::{NotificationUsecase, NotificationUsecaseImpl},
+    },
+    global::errors::CustomError,
+};
 
 use super::{
     dto::{
@@ -43,7 +50,13 @@ pub trait MatchingUsecase: Send + Sync {
         matching_id: i32,
     ) -> Result<MatchingDetail, Arc<CustomError>>;
 
-    async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>>;
+    async fn create_group(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<i64, Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -107,12 +120,24 @@ where
         Ok(MatchingDetail::new())
     }
 
-    async fn create_group(&self, user_id: i64, matching_id: i32) -> Result<i64, Arc<CustomError>> {
-        let (id, need_push) = self.repository.save_group(user_id, matching_id).await?;
+    async fn create_group(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<i64, Arc<CustomError>> {
+        let (id, user_ids) = self.repository.save_group(user_id, matching_id).await?;
 
-        if need_push {
-            tracing::info!("확정 푸시 알림 발송 필요")
+        if user_ids.len() == 5 {
+            // 푸시알림 발송할 대상 = 그룹 멤버들
+            let new_notification = NewNotification::new("CONFIRM".to_string(), "abcde".to_string());
+
+            tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
             // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(user_ids, &new_notification, access_token)
+                .await;
         }
 
         Ok(id)

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use sqlx::{Executor, Postgres, Transaction};
+use sqlx::{Executor, Postgres, Row, Transaction};
 
 use crate::{domain::matching::entity::MatchingStatus, global::errors::CustomError};
 
@@ -10,24 +10,29 @@ pub async fn update_matching(
     transaction: &mut Transaction<'_, Postgres>,
     matching_id: i32,
     status: MatchingStatus,
-) -> Result<(), Arc<CustomError>> {
+) -> Result<Vec<i64>, Arc<CustomError>> {
     let condition = match &status {
-        MatchingStatus::WAIT => "AND cnt < $3",
-        MatchingStatus::CONFIRM => "AND cnt >= $3",
+        MatchingStatus::WAIT => "AND (SELECT cnt FROM MemberCheck) < $3",
+        MatchingStatus::CONFIRM => "AND (SELECT cnt FROM MemberCheck) >= $3",
         _ => "",
     };
 
     let query_str = format!(
         r"
-    WITH MemberCheck AS (
-        SELECT COUNT(*) AS cnt
-        FROM tb_matching m
-            JOIN tb_group g ON m.id = g.matching_id AND m.id = $1
-    )
-    UPDATE tb_matching SET status = $2
-    WHERE id = $1 {}
-    RETURNING id
-",
+        WITH MemberCheck AS (
+            SELECT COUNT(*) AS cnt
+            FROM tb_matching m
+                JOIN tb_group g ON m.id = g.matching_id AND m.id = $1
+        ),
+        UpdateMatching AS (
+            UPDATE tb_matching SET status = $2
+            WHERE id = $1 {}
+            RETURNING id
+        )
+        SELECT user_id
+        FROM tb_group
+        WHERE matching_id = (SELECT id FROM UpdateMatching)
+        ",
         condition
     );
 
@@ -36,7 +41,7 @@ pub async fn update_matching(
         .bind(status.to_string())
         .bind(MIN_MEMBERS);
 
-    transaction.fetch_one(query).await.map_err(|e| {
+    let result = transaction.fetch_all(query).await.map_err(|e| {
         let err_msg = format!("Error(UpdateMatchingStatus {}): {:?}", matching_id, e);
         tracing::error!("{}", err_msg);
 
@@ -48,5 +53,6 @@ pub async fn update_matching(
         Arc::new(err)
     })?;
 
-    Ok(())
+    let ids = result.iter().map(|r| r.get("user_id")).collect();
+    Ok(ids)
 }

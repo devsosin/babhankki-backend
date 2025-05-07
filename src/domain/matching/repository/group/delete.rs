@@ -16,7 +16,7 @@ pub async fn delete_group(
             FROM tb_group g
                 JOIN tb_matching m ON m.id = g.matching_id AND m.id = $2
                 -- 해당일까지만 취소가능
-            WHERE m.target_dt <= CURRENT_DATE
+            WHERE m.target_dt >= CURRENT_DATE
         ),
         AuthorityCheck AS (
             SELECT id, user_id

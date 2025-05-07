@@ -1,50 +1,42 @@
+use std::str::FromStr;
+
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
-use crate::domain::notification::entity::Notification;
+use crate::domain::notification::{
+    constants::notification::NotificationType, entity::Notification,
+};
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone, Validate)]
 pub struct NewNotification {
     #[validate(length(min = 2))]
     noti_type: String,
-    #[validate(length(min = 8))]
-    content: String,
-
-    // 여기 확인 필요 - app_url
-    #[validate(url)]
-    link: String,
     #[validate(length(min = 4))]
     image_key: String,
 }
 
-enum NotificationType {
-    CONTENT,
-    GUIDE,
-    OPEN,
-}
-
 impl NewNotification {
-    pub fn new(noti_type: String, content: String, link: String, image_key: String) -> Self {
+    pub fn new(noti_type: String, image_key: String) -> Self {
         Self {
             noti_type,
-            content,
-            link,
             image_key,
         }
     }
 
-    pub fn to_entity(&self, user_id: i64) -> Notification {
+    pub fn to_entity(&self) -> Notification {
+        let notification_type = NotificationType::from_str(&self.noti_type).unwrap();
+
         Notification::new(
             self.noti_type.to_string(),
-            self.content.to_string(),
-            self.link.to_string(),
+            notification_type.get_title(),
+            notification_type.get_content(),
+            notification_type.get_link(),
             self.image_key.to_string(),
-            user_id,
         )
     }
 
-    pub fn get_content(&self) -> &str {
-        &self.content
+    pub fn get_noti_type(&self) -> &str {
+        &self.noti_type
     }
 }
 

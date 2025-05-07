@@ -1,11 +1,20 @@
 use std::sync::Arc;
 
-use axum::{Extension, extract::Path, response::IntoResponse};
+use axum::{
+    Extension,
+    extract::{Path, State},
+    response::IntoResponse,
+};
 use hyper::StatusCode;
 use serde::Serialize;
 
 use crate::{
-    domain::matching::usecase::MatchingUsecase, global::response::DataResponse,
+    SharedTokenManager,
+    domain::{
+        matching::usecase::MatchingUsecase,
+        notification::{repository::NotificationRepoImpl, usecase::NotificationUsecaseImpl},
+    },
+    global::response::DataResponse,
     middleware::auth::AuthInfo,
 };
 
@@ -18,12 +27,23 @@ pub async fn create_group<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
     Path(matching_id): Path<i32>,
+    Extension(mut token_manager): Extension<SharedTokenManager>,
+    State(notification): State<Arc<NotificationUsecaseImpl<NotificationRepoImpl>>>,
 ) -> impl IntoResponse
 where
     T: MatchingUsecase,
 {
+    let mut token_manager_guard = token_manager.lock().await;
+
+    let fcm_access_token = token_manager_guard.get_token().await.unwrap();
+
     match usecase
-        .create_group(auth_info.get_user_id(), matching_id)
+        .create_group(
+            auth_info.get_user_id(),
+            matching_id,
+            &notification,
+            &fcm_access_token,
+        )
         .await
     {
         Ok(id) => {

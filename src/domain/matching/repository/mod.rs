@@ -51,7 +51,7 @@ pub trait MatchingRepository: Send + Sync {
         &self,
         user_id: i64,
         matching_id: i32,
-    ) -> Result<(i64, bool), Arc<CustomError>>;
+    ) -> Result<(i64, Vec<i64>), Arc<CustomError>>;
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
 }
@@ -87,23 +87,30 @@ impl MatchingRepository for MatchingRepoImpl {
         &self,
         user_id: i64,
         matching_id: i32,
-    ) -> Result<(i64, bool), Arc<CustomError>> {
+    ) -> Result<(i64, Vec<i64>), Arc<CustomError>> {
         let mut transaction = match self.pool.begin().await {
             Ok(tr) => tr,
             Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
         };
 
         let id = save_group(&mut transaction, user_id, matching_id).await?;
-        let mut need_push = true;
-        if let Err(_) =
+
+        let mut user_ids = Vec::new();
+        if let Ok(ids) =
             update_matching(&mut transaction, matching_id, MatchingStatus::CONFIRM).await
         {
-            need_push = false;
+            user_ids = ids;
         }
+
+        transaction.commit().await.map_err(|e| {
+            let err_msg = format!("Error(SaveGroup): {:?}", &e);
+            tracing::error!("{}", err_msg);
+            Arc::new(CustomError::DatabaseError(e.into()))
+        })?;
 
         // 룸 있으면 번호 추가 부여
 
-        Ok((id, need_push))
+        Ok((id, user_ids))
     }
 
     async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {

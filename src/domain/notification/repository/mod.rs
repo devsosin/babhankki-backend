@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use get_list::get_notifications;
-use save::save_notification;
+use save::{NotificationResult, save_notification};
 use sqlx::PgPool;
 use update::update_notification;
 
@@ -20,7 +20,11 @@ pub struct NotificationRepoImpl {
 // pagination struct
 
 pub trait NotificationRepository: Send + Sync {
-    async fn save_notification(&self, notification: Notification) -> Result<i64, Arc<CustomError>>;
+    async fn save_notification(
+        &self,
+        user_ids: Vec<i64>,
+        notification: &Notification,
+    ) -> Result<Vec<NotificationResult>, Arc<CustomError>>;
     async fn get_notifications(
         &self,
         user_id: i64,
@@ -41,8 +45,12 @@ impl NotificationRepoImpl {
 }
 
 impl NotificationRepository for NotificationRepoImpl {
-    async fn save_notification(&self, notification: Notification) -> Result<i64, Arc<CustomError>> {
-        save_notification(&self.pool, notification).await
+    async fn save_notification(
+        &self,
+        user_ids: Vec<i64>,
+        notification: &Notification,
+    ) -> Result<Vec<NotificationResult>, Arc<CustomError>> {
+        save_notification(&self.pool, user_ids, notification).await
     }
 
     async fn get_notifications(
