@@ -17,6 +17,7 @@ pub struct NewReview {
 
     #[validate(range(min = 1))]
     prefer_id: Option<i64>,
+    reason: String,
 }
 
 impl NewReview {
@@ -29,6 +30,7 @@ impl NewReview {
             self.restaurant_prefer_ids.clone(),
             self.restaurant_feedback.to_string(),
             self.prefer_id,
+            self.reason.to_string(),
             self.feedback.to_string(),
         )
     }

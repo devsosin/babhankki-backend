@@ -13,6 +13,7 @@ pub struct Review {
     restaurant_feedback: String,
 
     prefer_id: Option<i64>,
+    reason: String,
     feedback: String,
     created_at: Option<NaiveDateTime>,
 }
@@ -26,6 +27,7 @@ impl Review {
         restaurant_prefer_ids: Vec<i32>,
         restaurant_feedback: String,
         prefer_id: Option<i64>,
+        reason: String,
         feedback: String,
     ) -> Self {
         Self {
@@ -37,6 +39,7 @@ impl Review {
             restaurant_prefer_ids,
             restaurant_feedback,
             prefer_id,
+            reason,
             feedback,
             created_at: None,
         }
@@ -45,7 +48,6 @@ impl Review {
     pub fn get_user_id(&self) -> i64 {
         self.user_id
     }
-
     pub fn get_matching_id(&self) -> i32 {
         self.matching_id
     }
@@ -61,11 +63,12 @@ impl Review {
     pub fn get_restaurant_feedback(&self) -> &str {
         &self.restaurant_feedback
     }
-
     pub fn get_prefer_id(&self) -> Option<i64> {
         self.prefer_id
     }
-
+    pub fn get_reason(&self) -> &str {
+        &self.reason
+    }
     pub fn get_feedback(&self) -> &str {
         &self.feedback
     }

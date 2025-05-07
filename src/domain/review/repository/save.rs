@@ -14,8 +14,8 @@ pub async fn save_review(pool: &PgPool, review: Review) -> Result<i64, Arc<Custo
             WHERE m.id = $2
         )
         INSERT INTO tb_review (matching_id, user_id, prefer_id, 
-                            is_good_restaurant, restaurant_prefer_ids, restaurant_feedback, feedback) 
-            SELECT (id, $1, $3, $4, $5, $6, $7)
+                            is_good_restaurant, restaurant_prefer_ids, restaurant_feedback, reason, feedback) 
+            SELECT (id, $1, $3, $4, $5, $6, $7, $8)
             FROM AuthorityCheck
             RETURNING id;
     ",
@@ -26,6 +26,7 @@ pub async fn save_review(pool: &PgPool, review: Review) -> Result<i64, Arc<Custo
     .bind(review.get_is_good_restaurant())
     .bind(review.get_restaurant_prefer_ids())
     .bind(review.get_restaurant_feedback())
+    .bind(review.get_reason())
     .bind(review.get_feedback()).fetch_one(pool).await.map_err(|e| {
         let err_msg = format!("Error(SaveReview): {:?}", &e);
         tracing::error!("{}", err_msg);
