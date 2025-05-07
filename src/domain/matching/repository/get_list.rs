@@ -20,12 +20,13 @@ pub async fn get_matchings_with_month(
         FROM tb_matching m
             JOIN tb_restaurant r ON r.id = m.restaurant_id 
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
-        WHERE to_char(m.target_dt, 'YYYY-MM') = $2
+        WHERE m.target_dt >= $2::date 
+            AND m.target_dt < ($2::date + interval '1 month')
         ORDER BY m.target_dt
         "#,
     )
     .bind(user_id)
-    .bind(ym)
+    .bind(format!("{}-01", ym))
     .fetch_all(pool)
     .await
     .map_err(|e| {

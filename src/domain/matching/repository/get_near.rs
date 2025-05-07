@@ -21,7 +21,7 @@ pub async fn get_near_matching(
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
             LEFT JOIN tb_restaurant r ON m.restaurant_id = r.id
             LEFT JOIN tb_room rm ON m.id = rm.matching_id
-        WHERE m.target_dt >= CURRENT_DATE
+        WHERE m.target_dt BETWEEN CURRENT_DATE AND CURRENT_DATE + 4
         ORDER BY m.id ASC
         "#,
     )
