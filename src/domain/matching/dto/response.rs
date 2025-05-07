@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use chrono::{NaiveDate, NaiveDateTime};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::global::errors::CustomError;
 
@@ -13,8 +13,8 @@ pub struct MatchingResponse {
     target_dt: NaiveDate,
     is_participated: bool,
     restaurant: Restaurant,
-    // 참가자 성향? 빠질 수 있음
-    participants: Vec<String>,
+    interests: Vec<String>,
+    genders: Vec<bool>,
 }
 
 impl MatchingResponse {
@@ -24,7 +24,8 @@ impl MatchingResponse {
         target_dt: NaiveDate,
         is_participated: bool,
         restaurant: Restaurant,
-        participants: Vec<String>,
+        interests: Vec<String>,
+        genders: Vec<bool>,
     ) -> Self {
         Self {
             id,
@@ -32,7 +33,8 @@ impl MatchingResponse {
             target_dt,
             is_participated,
             restaurant,
-            participants,
+            interests,
+            genders,
         }
     }
 }
@@ -115,7 +117,7 @@ pub struct Review {
     created_at: Option<NaiveDateTime>,
 }
 
-#[derive(Debug, Serialize, PartialEq, Clone)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct Restaurant {
     id: i32,
     name: String,

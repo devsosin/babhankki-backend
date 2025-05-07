@@ -14,9 +14,9 @@ pub async fn get_matchings_with_month(
     let rows = sqlx::query_as::<_, MatchingResult>(
         r#"
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
-        r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
-        true as is_participated,
-        ARRAY[]::TEXT[] as participants
+            row_to_json(r) as restaurant,
+            true as is_participated,
+            '[]'::json as participants
         FROM tb_matching m
             JOIN tb_restaurant r ON r.id = m.restaurant_id 
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
@@ -52,13 +52,29 @@ pub async fn get_matchings(
     let rows = sqlx::query_as::<_, MatchingResult>(
         r#"
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
-            r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
+            row_to_json(r) as restaurant,
             COALESCE(BOOL_OR(g.user_id = $1), false) as is_participated,
-            COALESCE(array_agg(p.mbti) FILTER (WHERE p.mbti IS NOT NULL), ARRAY[]::text[]) as participants
+            COALESCE(
+                json_agg(
+                json_build_object(
+                    'gender', u.gender,
+                        'interests', COALESCE(
+                        (
+                            SELECT ARRAY_AGG(i2.name)
+                            FROM tb_user_interest ui2
+                            JOIN tb_interest i2 ON ui2.interest_id = i2.id
+                            WHERE ui2.user_id = u.id
+                        ),
+                        ARRAY[]::text[]
+                        )
+                    )
+                ) FILTER (WHERE u.id IS NOT NULL),
+                '[]'::json
+            ) as participants
         FROM tb_matching m
             JOIN tb_restaurant r ON r.id = m.restaurant_id 
             LEFT JOIN tb_group g ON m.id = g.matching_id
-            LEFT JOIN tb_profile p ON g.user_id = p.user_id
+            LEFT JOIN tb_user u ON g.user_id = u.id
         WHERE m.target_dt >= NOW() 
         GROUP BY m.id, r.id
         ORDER BY m.id

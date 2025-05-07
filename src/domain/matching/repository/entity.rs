@@ -1,49 +1,105 @@
+use std::collections::HashMap;
+
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sqlx::{Row, postgres::PgRow};
 
 use crate::domain::matching::dto::{
     group::response::GroupMemberResponse,
     response::{MatchingResponse, MatchingReview, Restaurant, Room},
 };
 
-#[derive(Debug, Deserialize, Serialize, sqlx::FromRow, PartialEq, Clone)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
 pub struct MatchingResult {
     id: i32,
     status: String,
     target_dt: NaiveDate,
-
-    rst_id: i32,
-    rst_name: String,
-    rst_map_key: String,
-    rst_image_key: String,
-    rst_city: String,
-    rst_region: String,
-
+    restaurant: Restaurant,
     is_participated: bool,
-    participants: Vec<String>,
+    participants: Vec<Participant>,
 }
 
 impl MatchingResult {
-    pub fn get_restaurant(&self) -> Restaurant {
-        Restaurant::new(
-            self.rst_id,
-            self.rst_name.to_string(),
-            self.rst_map_key.to_string(),
-            self.rst_image_key.to_string(),
-            self.rst_city.to_string(),
-            self.rst_region.to_string(),
-        )
+    pub fn new(
+        id: i32,
+        status: String,
+        target_dt: NaiveDate,
+        restaurant: Restaurant,
+        is_participated: bool,
+        participants: Vec<Participant>,
+    ) -> Self {
+        Self {
+            id,
+            status,
+            target_dt,
+            restaurant,
+            is_participated,
+            participants,
+        }
     }
 
     pub fn to_response(&self) -> MatchingResponse {
+        // 관심사 카운팅
+        let mut counter: HashMap<String, u32> = HashMap::new();
+        for participant in &self.participants {
+            for interest in &participant.interests {
+                if counter.contains_key(interest) {
+                    let value = counter.get_mut(interest).unwrap();
+                    *value += 1;
+                } else {
+                    counter.insert(interest.to_string(), 1);
+                }
+            }
+        }
+
+        let interests: Vec<String> = counter
+            .iter()
+            .filter(|(_, v)| **v >= 3)
+            .map(|(k, _)| k.to_owned())
+            .collect();
+
         MatchingResponse::from_matching(
             self.id as i64,
             &self.status,
             self.target_dt,
             self.is_participated,
-            self.get_restaurant(),
-            self.participants.to_owned(),
+            self.restaurant.clone(),
+            interests,
+            self.participants.iter().map(|p| p.gender).collect(),
         )
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
+pub struct Participant {
+    gender: bool,
+    #[serde(default)]
+    interests: Vec<String>,
+}
+
+impl<'r> sqlx::FromRow<'r, PgRow> for MatchingResult {
+    fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {
+        let id: i32 = row.try_get("id")?;
+        let status: String = row.try_get("status")?;
+        let target_dt: NaiveDate = row.try_get("target_dt")?;
+        let is_participated: bool = row.try_get("is_participated")?;
+
+        let restaurant_json: Value = row.try_get("restaurant")?;
+        let restaurant: Restaurant = serde_json::from_value(restaurant_json)
+            .map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
+        let participants_json: Value = row.try_get("participants")?;
+        let participants: Vec<Participant> = serde_json::from_value(participants_json)
+            .map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
+
+        Ok(Self::new(
+            id,
+            status,
+            target_dt,
+            restaurant,
+            is_participated,
+            participants,
+        ))
     }
 }
 
