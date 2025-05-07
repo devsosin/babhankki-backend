@@ -16,7 +16,7 @@ pub async fn get_matchings_with_month(
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
         r.id as rst_id, r.name as rst_name, r.map_key as rst_map_key, r.image_key as rst_image_key, r.city as rst_city, r.region as rst_region,
         true as is_participated,
-        '[]' as particpants
+        ARRAY[]::TEXT[] as participants
         FROM tb_matching m
             JOIN tb_restaurant r ON r.id = m.restaurant_id 
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
