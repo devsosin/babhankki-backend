@@ -49,6 +49,7 @@ pub trait MatchingUsecase: Send + Sync {
         user_id: i64,
         matching_id: i32,
     ) -> Result<MatchingDetail, Arc<CustomError>>;
+    async fn finish_matching(&self) -> Result<(), Arc<CustomError>>;
 
     async fn create_group(
         &self,
@@ -97,11 +98,7 @@ where
     ) -> Result<MatchingDetail, Arc<CustomError>> {
         match self.repository.get_matching(user_id, matching_id).await {
             Ok(matching_result) => {
-                let mut rst = matching_result.get_restaurant();
-                if Utc::now().date_naive() < matching_result.get_target_dt() {
-                    rst = None;
-                }
-
+                let rst = Some(matching_result.get_restaurant());
                 let review = matching_result.get_review();
 
                 return Ok(MatchingDetail::from_matching(
@@ -158,7 +155,7 @@ where
             matching_result.get_id() as i64,
             matching_result.get_status(),
             matching_result.get_target_dt(),
-            matching_result.get_restaurant(),
+            Some(matching_result.get_restaurant()),
             matching_result.get_room(),
             None,
         ));
@@ -178,5 +175,9 @@ where
             .collect::<Vec<MatchingResponse>>();
 
         Ok(matchings)
+    }
+
+    async fn finish_matching(&self) -> Result<(), Arc<CustomError>> {
+        self.repository.finish_matching().await
     }
 }

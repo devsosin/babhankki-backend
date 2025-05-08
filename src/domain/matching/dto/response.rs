@@ -3,7 +3,7 @@ use std::str::FromStr;
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
 
-use crate::global::errors::CustomError;
+use crate::domain::matching::constants::status::MatchingStatus;
 
 // 목록 response
 #[derive(Debug, Serialize, PartialEq, Clone)]
@@ -82,41 +82,6 @@ impl MatchingDetail {
     }
 }
 
-// status 다시 정의
-#[derive(Debug, Serialize, PartialEq, Clone)]
-pub enum MatchingStatus {
-    NONE,
-    WAIT,
-    CONFIRM,
-    OPEN,
-    FINISH,
-}
-
-impl FromStr for MatchingStatus {
-    type Err = CustomError;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "wait" => Ok(MatchingStatus::WAIT),
-            "confirm" => Ok(MatchingStatus::CONFIRM),
-            "open" => Ok(MatchingStatus::OPEN),
-            "finish" => Ok(MatchingStatus::FINISH),
-            _ => Ok(MatchingStatus::NONE),
-        }
-    }
-}
-
-#[derive(Debug, Serialize, PartialEq, Clone)]
-pub struct Review {
-    id: Option<i64>,
-    // perfer user info
-    prefer_id: Option<i64>,
-    // 항목도 좃같이 많이 넣어놨던데.. 하..
-    feedback: String,
-    // stickers.. (questions)
-    created_at: Option<NaiveDateTime>,
-}
-
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct Restaurant {
     id: i32,
@@ -127,39 +92,13 @@ pub struct Restaurant {
     region: String,
 }
 
-impl Restaurant {
-    pub fn new(
-        id: i32,
-        name: String,
-        map_key: String,
-        image_key: String,
-        city: String,
-        region: String,
-    ) -> Self {
-        Self {
-            id,
-            name,
-            map_key,
-            image_key,
-            city,
-            region,
-        }
-    }
-}
-
-#[derive(Debug, Serialize, PartialEq, Clone)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct Room {
     id: i32,
     created_at: NaiveDateTime,
 }
 
-impl Room {
-    pub fn new(id: i32, created_at: NaiveDateTime) -> Self {
-        Self { id, created_at }
-    }
-}
-
-#[derive(Debug, Serialize, PartialEq, Clone)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
 pub struct MatchingReview {
     id: i32,
 
@@ -167,30 +106,11 @@ pub struct MatchingReview {
     rating: i32,
 
     // 식당 선호여부
-    is_prefer_restaurant: bool,
-    // 메이트 선호여부
-    is_prefer_mate: bool,
+    is_good_restaurant: bool,
+
+    prefer_id: i64,
+    reason: String,
 
     feedback: String,
     created_at: NaiveDateTime,
-}
-
-impl MatchingReview {
-    pub fn new(
-        id: i32,
-        rating: i32,
-        is_prefer_restaurant: bool,
-        is_prefer_mate: bool,
-        feedback: String,
-        created_at: NaiveDateTime,
-    ) -> Self {
-        Self {
-            id,
-            rating,
-            is_prefer_restaurant,
-            is_prefer_mate,
-            feedback,
-            created_at,
-        }
-    }
 }

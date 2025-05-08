@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::{Executor, Postgres, Row, Transaction};
 
-use crate::{domain::matching::entity::MatchingStatus, global::errors::CustomError};
+use crate::{domain::matching::constants::status::MatchingStatus, global::errors::CustomError};
 
 const MIN_MEMBERS: i32 = 5;
 
