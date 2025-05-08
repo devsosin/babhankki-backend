@@ -1,16 +1,17 @@
 use sqlx::PgPool;
 use std::sync::Arc;
-use update::update_matching;
 
 use crate::global::errors::CustomError;
 
-use super::entity::{Matching, MatchingStatus};
-use entity::{GroupResult, MatchingDetailResult, MatchingResult, NearMatchingResult};
+use super::{constants::status::MatchingStatus, entity::Matching};
+use entity::{MatchingDetailResult, MatchingResult, NearMatchingResult};
+use finish::finish_matching;
 use get_by_id::get_matching;
 use get_list::{get_matchings, get_matchings_with_month};
 use get_near::get_near_matching;
 use group::{delete::delete_group, save::save_group, update::update_group};
 use save::save_matching;
+use update::update_matching;
 
 mod group {
     pub mod delete;
@@ -19,6 +20,7 @@ mod group {
 }
 
 mod entity;
+mod finish;
 mod get_by_id;
 mod get_list;
 mod get_near;
@@ -46,6 +48,7 @@ pub trait MatchingRepository: Send + Sync {
     ) -> Result<MatchingDetailResult, Arc<CustomError>>;
     async fn get_near_matching(&self, user_id: i64)
     -> Result<NearMatchingResult, Arc<CustomError>>;
+    async fn finish_matching(&self) -> Result<(), Arc<CustomError>>;
 
     async fn save_group(
         &self,
@@ -140,5 +143,9 @@ impl MatchingRepository for MatchingRepoImpl {
 
     async fn get_matchings(&self, user_id: i64) -> Result<Vec<MatchingResult>, Arc<CustomError>> {
         get_matchings(&self.pool, user_id).await
+    }
+
+    async fn finish_matching(&self) -> Result<(), Arc<CustomError>> {
+        finish_matching(&self.pool).await
     }
 }

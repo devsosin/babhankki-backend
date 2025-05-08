@@ -1,4 +1,9 @@
 mod entity;
+
+pub mod constants {
+    pub mod status;
+}
+
 mod dto {
     pub mod group {
         pub mod response;

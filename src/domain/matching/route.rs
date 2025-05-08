@@ -14,6 +14,7 @@ use super::{
         create::create_matching,
         group::{create::create_group, delete::delete_group, update::update_group},
         read::{read_matching, read_matchings, read_matchings_with_month, read_near_matching},
+        update::finish_matching,
     },
     repository::MatchingRepoImpl,
     usecase::MatchingUsecaseImpl,
@@ -43,6 +44,10 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
         .route(
             "/near",
             get(read_near_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
+        )
+        .route(
+            "/finish",
+            put(finish_matching::<MatchingUsecaseImpl<MatchingRepoImpl>>),
         );
 
     let group_router = Router::new()

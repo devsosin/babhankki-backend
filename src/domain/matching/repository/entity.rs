@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::{Row, postgres::PgRow};
@@ -109,15 +109,8 @@ pub struct NearMatchingResult {
     status: String,
     target_dt: NaiveDate,
 
-    rst_id: Option<i32>,
-    rst_name: Option<String>,
-    rst_map_key: Option<String>,
-    rst_image_key: Option<String>,
-    rst_city: Option<String>,
-    rst_region: Option<String>,
-
-    room_id: Option<i32>,
-    room_created_at: Option<NaiveDateTime>,
+    restaurant: Value,
+    room: Option<Value>,
 }
 
 impl NearMatchingResult {
@@ -133,23 +126,13 @@ impl NearMatchingResult {
         self.target_dt
     }
 
-    pub fn get_restaurant(&self) -> Option<Restaurant> {
-        if let Some(rst_id) = self.rst_id {
-            return Some(Restaurant::new(
-                rst_id,
-                self.rst_name.as_ref().unwrap().to_string(),
-                self.rst_map_key.as_ref().unwrap().to_string(),
-                self.rst_image_key.as_ref().unwrap().to_string(),
-                self.rst_city.as_ref().unwrap().to_string(),
-                self.rst_region.as_ref().unwrap().to_string(),
-            ));
-        };
-        None
+    pub fn get_restaurant(&self) -> Restaurant {
+        serde_json::from_value(self.restaurant.clone()).unwrap()
     }
 
     pub fn get_room(&self) -> Option<Room> {
-        if let Some(room_id) = self.room_id {
-            return Some(Room::new(room_id, self.room_created_at.unwrap()));
+        if let Some(room) = &self.room {
+            return Some(serde_json::from_value(room.clone()).unwrap());
         }
 
         None
@@ -162,19 +145,8 @@ pub struct MatchingDetailResult {
     status: String,
     target_dt: NaiveDate,
 
-    rst_id: Option<i32>,
-    rst_name: Option<String>,
-    rst_map_key: Option<String>,
-    rst_image_key: Option<String>,
-    rst_city: Option<String>,
-    rst_region: Option<String>,
-
-    review_id: Option<i32>,
-    rating: i32,
-    is_good_restaurant: bool,
-    prefer_id: Option<i64>,
-    feedback: String,
-    review_created_at: Option<NaiveDateTime>,
+    restaurant: Value,
+    review: Option<Value>,
 }
 
 impl MatchingDetailResult {
@@ -190,30 +162,13 @@ impl MatchingDetailResult {
         self.target_dt
     }
 
-    pub fn get_restaurant(&self) -> Option<Restaurant> {
-        if let Some(rst_id) = self.rst_id {
-            return Some(Restaurant::new(
-                rst_id,
-                self.rst_name.as_ref().unwrap().to_string(),
-                self.rst_map_key.as_ref().unwrap().to_string(),
-                self.rst_image_key.as_ref().unwrap().to_string(),
-                self.rst_city.as_ref().unwrap().to_string(),
-                self.rst_region.as_ref().unwrap().to_string(),
-            ));
-        };
-        None
+    pub fn get_restaurant(&self) -> Restaurant {
+        serde_json::from_value(self.restaurant.clone()).unwrap()
     }
 
     pub fn get_review(&self) -> Option<MatchingReview> {
-        if let Some(review_id) = self.review_id {
-            return Some(MatchingReview::new(
-                review_id,
-                self.rating,
-                self.is_good_restaurant,
-                self.prefer_id.is_some(),
-                self.feedback.to_string(),
-                self.review_created_at.unwrap(),
-            ));
+        if let Some(review) = &self.review {
+            return Some(serde_json::from_value(review.clone()).unwrap());
         }
 
         None

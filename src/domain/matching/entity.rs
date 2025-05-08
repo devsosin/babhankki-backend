@@ -1,9 +1,5 @@
-use std::str::FromStr;
-
 use chrono::{NaiveDate, NaiveDateTime};
 use serde::{Deserialize, Serialize};
-
-use crate::global::errors::CustomError;
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow, PartialEq, Clone)]
 pub struct Matching {
@@ -12,47 +8,6 @@ pub struct Matching {
     status: String,
     restaurant_id: i32,
     target_dt: NaiveDate,
-}
-
-#[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
-pub enum MatchingStatus {
-    WAIT,    // 확정 전
-    CONFIRM, // 확정
-    OPEN,    // 사전 채팅방 생성
-    FINISH,  // 종료
-}
-
-impl FromStr for MatchingStatus {
-    type Err = CustomError;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "wait" => {
-                return Ok(MatchingStatus::WAIT);
-            }
-            "confirm" => {
-                return Ok(MatchingStatus::CONFIRM);
-            }
-            "open" => {
-                return Ok(MatchingStatus::OPEN);
-            }
-            "finish" => {
-                return Ok(MatchingStatus::FINISH);
-            }
-            _ => return Err(CustomError::ValidationError("MatchingStatus".to_string())),
-        }
-    }
-}
-
-impl ToString for MatchingStatus {
-    fn to_string(&self) -> String {
-        match self {
-            MatchingStatus::WAIT => "wait".to_string(),
-            MatchingStatus::CONFIRM => "confirm".to_string(),
-            MatchingStatus::OPEN => "open".to_string(),
-            MatchingStatus::FINISH => "finish".to_string(),
-        }
-    }
 }
 
 impl Matching {
