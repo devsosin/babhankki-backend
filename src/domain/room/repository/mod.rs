@@ -64,7 +64,7 @@ pub trait RoomRepository: Send + Sync {
         room_id: i32,
         content_type: &str,
         content_ids: &Vec<i32>,
-    ) -> Result<(), Arc<CustomError>>;
+    ) -> Result<Vec<i64>, Arc<CustomError>>;
 
     async fn save_selso_quiz(&self, selso_quiz: SelsoQuiz) -> Result<i64, Arc<CustomError>>;
     async fn update_selso_quiz(&self, user_id: i64, quiz_id: i64) -> Result<(), Arc<CustomError>>;
@@ -113,7 +113,7 @@ pub trait RoomRepository: Send + Sync {
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
     async fn get_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
     async fn get_no_heart_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>>;
-    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>>;
+    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<i64, Arc<CustomError>>;
 }
 
 impl RoomRepoImpl {
@@ -139,12 +139,12 @@ impl RoomRepository for RoomRepoImpl {
         room_id: i32,
         content_type: &str,
         content_ids: &Vec<i32>,
-    ) -> Result<(), Arc<CustomError>> {
+    ) -> Result<Vec<i64>, Arc<CustomError>> {
         let mut transaction = match self.pool.begin().await {
             Ok(tr) => tr,
             Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
         };
-        update_content_room(&mut transaction, room_id, content_type).await?;
+        let user_ids = update_content_room(&mut transaction, room_id, content_type).await?;
 
         match content_type {
             "question" => {
@@ -172,7 +172,7 @@ impl RoomRepository for RoomRepoImpl {
             Arc::new(CustomError::DatabaseError(e.into()))
         })?;
 
-        Ok(())
+        Ok(user_ids)
     }
 
     async fn save_selso_quiz(&self, selso_quiz: SelsoQuiz) -> Result<i64, Arc<CustomError>> {
@@ -259,7 +259,7 @@ impl RoomRepository for RoomRepoImpl {
         get_no_heart_secrets(&self.pool).await
     }
 
-    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>> {
+    async fn update_secret_heart(&self, secret_heart_id: i64) -> Result<i64, Arc<CustomError>> {
         update_secret_heart(&self.pool, secret_heart_id).await
     }
 }

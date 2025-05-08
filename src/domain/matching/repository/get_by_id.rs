@@ -19,7 +19,7 @@ pub async fn get_matching(
         FROM tb_matching m
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
             JOIN tb_restaurant r ON m.restaurant_id = r.id
-            LEFT JOIN tb_review rv ON rv.matching_id = m.id
+            LEFT JOIN tb_review rv ON rv.matching_id = m.id AND rv.user_id = $1
         WHERE m.id = $2;
         ",
     )

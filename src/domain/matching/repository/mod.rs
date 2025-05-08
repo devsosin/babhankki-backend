@@ -48,7 +48,7 @@ pub trait MatchingRepository: Send + Sync {
     ) -> Result<MatchingDetailResult, Arc<CustomError>>;
     async fn get_near_matching(&self, user_id: i64)
     -> Result<NearMatchingResult, Arc<CustomError>>;
-    async fn finish_matching(&self) -> Result<(), Arc<CustomError>>;
+    async fn finish_matching(&self) -> Result<Vec<i64>, Arc<CustomError>>;
 
     async fn save_group(
         &self,
@@ -145,7 +145,7 @@ impl MatchingRepository for MatchingRepoImpl {
         get_matchings(&self.pool, user_id).await
     }
 
-    async fn finish_matching(&self) -> Result<(), Arc<CustomError>> {
+    async fn finish_matching(&self) -> Result<Vec<i64>, Arc<CustomError>> {
         finish_matching(&self.pool).await
     }
 }

@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use chrono::Utc;
-
 use crate::{
     domain::notification::{
         dto::request::NewNotification,
@@ -49,7 +47,11 @@ pub trait MatchingUsecase: Send + Sync {
         user_id: i64,
         matching_id: i32,
     ) -> Result<MatchingDetail, Arc<CustomError>>;
-    async fn finish_matching(&self) -> Result<(), Arc<CustomError>>;
+    async fn finish_matching(
+        &self,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>>;
 
     async fn create_group(
         &self,
@@ -58,7 +60,13 @@ pub trait MatchingUsecase: Send + Sync {
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
         access_token: &str,
     ) -> Result<i64, Arc<CustomError>>;
-    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
+    async fn delete_group(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
 
     async fn get_nearby_matching(&self, user_id: i64) -> Result<MatchingDetail, Arc<CustomError>>;
@@ -140,8 +148,29 @@ where
         Ok(id)
     }
 
-    async fn delete_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
-        self.repository.delete_group(user_id, matching_id).await
+    async fn delete_group(
+        &self,
+        user_id: i64,
+        matching_id: i32,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>> {
+        self.repository.delete_group(user_id, matching_id).await?;
+
+        // 룸 생성여부 체크, 유저 수 확인?
+        if false {
+            // 푸시알림 발송할 대상 = 음..? (선호지역 체크?)
+            let new_notification = NewNotification::new("SEAT".to_string(), "abcde".to_string());
+
+            let user_ids = Vec::new();
+            tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(user_ids, &new_notification, access_token)
+                .await;
+        }
+
+        Ok(())
     }
 
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>> {
@@ -177,7 +206,23 @@ where
         Ok(matchings)
     }
 
-    async fn finish_matching(&self) -> Result<(), Arc<CustomError>> {
-        self.repository.finish_matching().await
+    async fn finish_matching(
+        &self,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>> {
+        let user_ids = self.repository.finish_matching().await?;
+
+        if false {
+            // 푸시알림 발송할 대상 = 매칭 참여자들
+            let new_notification = NewNotification::new("FINISH".to_string(), "abcde".to_string());
+
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(user_ids, &new_notification, access_token)
+                .await;
+        }
+
+        Ok(())
     }
 }

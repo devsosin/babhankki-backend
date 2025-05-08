@@ -17,6 +17,9 @@ pub enum NotificationType {
     CONFIRM,
     // 빈자리 알림
     SEAT,
+    // 비밀속마음
+    HEART,
+    NO_HEART,
 }
 
 impl FromStr for NotificationType {
@@ -31,6 +34,8 @@ impl FromStr for NotificationType {
             "content_dessert" => Ok(NotificationType::CONTENT("디저트".to_string())),
             "confirm" => Ok(NotificationType::CONFIRM),
             "seat" => Ok(NotificationType::SEAT),
+            "heart" => Ok(NotificationType::HEART),
+            "no_heart" => Ok(NotificationType::NO_HEART),
             _ => Err(CustomError::ValidationError("NotificationType".to_string())),
         }
     }
@@ -45,6 +50,8 @@ impl NotificationType {
             NotificationType::CONTENT(s) => format!("{} 컨텐츠 시작", s),
             NotificationType::CONFIRM => "매칭 확정".to_string(),
             NotificationType::SEAT => "빈자림 알림".to_string(),
+            NotificationType::HEART => "비밀투표".to_string(),
+            NotificationType::NO_HEART => "비밀투표".to_string(),
         }
     }
 
@@ -64,6 +71,8 @@ impl NotificationType {
             NotificationType::SEAT => {
                 "퀵테이블 자리가 생겼어요. 선착순으로 신청하세요!".to_string()
             }
+            NotificationType::HEART => "비밀 투표가 도착했어요. 확인해보세요".to_string(),
+            NotificationType::NO_HEART => "아쉽지만 나를 선택한 사람이 없어요.".to_string(),
         }
     }
 
@@ -74,6 +83,8 @@ impl NotificationType {
             NotificationType::CONTENT(_) => "/room",
             NotificationType::CONFIRM => "/meeting",
             NotificationType::SEAT => "/matching",
+            NotificationType::HEART => "/room/secret",
+            NotificationType::NO_HEART => "/room/secret",
         }
         .to_string()
     }

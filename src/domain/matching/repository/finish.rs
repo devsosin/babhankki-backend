@@ -1,18 +1,24 @@
 use std::sync::Arc;
 
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 
 use crate::{domain::matching::constants::status::MatchingStatus, global::errors::CustomError};
 
 const TARGET_STATUS: MatchingStatus = MatchingStatus::OPEN;
 const FINISH_STATUS: MatchingStatus = MatchingStatus::FINISH;
 
-pub async fn finish_matching(pool: &PgPool) -> Result<(), Arc<CustomError>> {
-    sqlx::query(
+pub async fn finish_matching(pool: &PgPool) -> Result<Vec<i64>, Arc<CustomError>> {
+    let result = sqlx::query(
         r"
-        UPDATE tb_matching SET status = $2
-        WHERE target_dt >= CURRENT_DATE, status = $1
-        RETURNING id
+        WITH FinishMatchings AS (
+            UPDATE tb_matching SET status = $2
+            -- 하루 전날 ~
+            WHERE target_dt >= (CURRENT_DATE - 1) AND status = $1
+            RETURNING id
+        )
+        SELECT g.user_id
+        FROM FinishMatchings f
+            JOIN tb_group g ON f.id = g.matching_id
         ",
     )
     .bind(TARGET_STATUS.to_string())
@@ -31,5 +37,6 @@ pub async fn finish_matching(pool: &PgPool) -> Result<(), Arc<CustomError>> {
         Arc::new(err)
     })?;
 
-    Ok(())
+    let ids = result.iter().map(|r| r.get("user_id")).collect();
+    Ok(ids)
 }

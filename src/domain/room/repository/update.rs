@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use sqlx::{Executor, Postgres, Transaction};
+use sqlx::{Executor, Postgres, Row, Transaction};
 
 use crate::global::errors::CustomError;
 
@@ -8,14 +8,23 @@ pub async fn update_content_room(
     transaction: &mut Transaction<'_, Postgres>,
     room_id: i32,
     content_type: &str,
-) -> Result<(), Arc<CustomError>> {
+) -> Result<Vec<i64>, Arc<CustomError>> {
     tracing::info!("UpdateContentRoom: {:?}", content_type);
-    let query =
-        sqlx::query(r#"UPDATE tb_room SET contents = array_append(contents, $2) WHERE id = $1"#)
-            .bind(room_id)
-            .bind(content_type);
+    let query = sqlx::query(
+        r#"
+        WITH UpdateContentRoom AS (
+            UPDATE tb_room SET contents = array_append(contents, $2) WHERE id = $1
+        )
+        SELECT g.user_id
+        FROM tb_room r
+            JOIN tb_group g ON g.matching_id = r.matching_id
+        WHERE r.id = $1
+        "#,
+    )
+    .bind(room_id)
+    .bind(content_type);
 
-    transaction.execute(query).await.map_err(|e| {
+    let rows = transaction.fetch_all(query).await.map_err(|e| {
         let err_msg = format!("Error(UpdateContentRoom): {:?}", &e);
         tracing::error!("{}", err_msg);
 
@@ -27,5 +36,6 @@ pub async fn update_content_room(
         Arc::new(err)
     })?;
 
-    Ok(())
+    let user_ids = rows.iter().map(|r| r.get("user_id")).collect();
+    Ok(user_ids)
 }

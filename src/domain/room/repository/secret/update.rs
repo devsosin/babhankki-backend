@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 
 use crate::global::errors::CustomError;
 
 pub async fn update_secret_heart(
     pool: &PgPool,
     secret_heart_id: i64,
-) -> Result<(), Arc<CustomError>> {
-    sqlx::query(
+) -> Result<i64, Arc<CustomError>> {
+    let row = sqlx::query(
         r"
         UPDATE tb_secret_heart 
         SET is_send = true
         WHERE id = $1 AND is_send = false
-        RETURNING id;
+        RETURNING target_id;
     ",
     )
     .bind(secret_heart_id)
@@ -31,5 +31,5 @@ pub async fn update_secret_heart(
         Arc::new(err)
     })?;
 
-    Ok(())
+    Ok(row.get("target_id"))
 }

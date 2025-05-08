@@ -1,6 +1,13 @@
 use std::sync::Arc;
 
-use crate::global::errors::CustomError;
+use crate::{
+    domain::notification::{
+        dto::request::NewNotification,
+        repository::NotificationRepoImpl,
+        usecase::{NotificationUsecase, NotificationUsecaseImpl},
+    },
+    global::errors::CustomError,
+};
 
 use super::{
     dto::{
@@ -34,7 +41,11 @@ where
 }
 
 pub trait RoomUsecase: Send + Sync {
-    async fn create_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
+    async fn create_rooms(
+        &self,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<Vec<i32>, Arc<CustomError>>;
     async fn read_rooms(&self) -> Result<Vec<RoomResponse>, Arc<CustomError>>;
     async fn read_room(&self, user_id: i64, room_id: i32)
     -> Result<RoomResponse, Arc<CustomError>>;
@@ -42,6 +53,8 @@ pub trait RoomUsecase: Send + Sync {
         &self,
         room_id: i32,
         update_room_req: &UpdateRoomRequest,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
 
     async fn create_selso_quiz(
@@ -106,16 +119,46 @@ pub trait RoomUsecase: Send + Sync {
     ) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
     async fn read_unsend_secrets(&self) -> Result<Vec<SecretHeart>, Arc<CustomError>>;
     async fn read_no_hearts_secrets(&self) -> Result<Vec<i64>, Arc<CustomError>>;
-    async fn send_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>>;
-    async fn send_no_heart(&self, user_id: i64) -> Result<(), Arc<CustomError>>;
+    async fn send_secret_heart(
+        &self,
+        secret_heart_id: i64,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>>;
+    async fn send_no_heart(
+        &self,
+        user_id: i64,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>>;
 }
 
 impl<T> RoomUsecase for RoomUsecaseImpl<T>
 where
     T: RoomRepository,
 {
-    async fn create_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>> {
-        self.repository.save_content_rooms().await
+    async fn create_rooms(
+        &self,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<Vec<i32>, Arc<CustomError>> {
+        let id = self.repository.save_content_rooms().await?;
+        // 유저 목록 반환받기
+
+        // 푸시 알림 발송
+        tracing::info!("[푸시] 알림 발송 - 컨텐츠룸 오픈");
+        if false {
+            // 푸시알림 발송할 대상 = 그룹 멤버들
+            let new_notification = NewNotification::new("OPEN".to_string(), "abcde".to_string());
+            let user_ids: Vec<i64> = Vec::new();
+            tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(user_ids, &new_notification, access_token)
+                .await;
+        }
+
+        Ok(id)
     }
 
     async fn read_rooms(&self) -> Result<Vec<RoomResponse>, Arc<CustomError>> {
@@ -144,6 +187,8 @@ where
         &self,
         room_id: i32,
         update_room_req: &UpdateRoomRequest,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         match update_room_req.get_content_type() {
             "question" => {
@@ -166,13 +211,36 @@ where
                 )));
             }
         }
-        self.repository
+        let user_ids = self
+            .repository
             .update_content_room(
                 room_id,
                 update_room_req.get_content_type(),
                 &update_room_req.get_content_ids(),
             )
-            .await
+            .await?;
+
+        // 푸시 알림 발송
+        tracing::info!("[푸시] 알림 발송 - 컨텐츠 추가");
+        if false {
+            // 푸시알림 발송할 대상 = 그룹 멤버들
+            let mut content_type = String::new();
+            if update_room_req.get_content_type().eq("question") {
+                content_type = "MAINDISH".to_string()
+            } else {
+                content_type = "DESSERT".to_string()
+            }
+
+            let new_notification =
+                NewNotification::new(format!("CONTENT_{}", content_type), "abcde".to_string());
+
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(user_ids, &new_notification, access_token)
+                .await;
+        }
+
+        Ok(())
     }
 
     async fn create_selso_quiz(
@@ -303,18 +371,46 @@ where
         self.repository.get_no_heart_secrets().await
     }
 
-    async fn send_secret_heart(&self, secret_heart_id: i64) -> Result<(), Arc<CustomError>> {
+    async fn send_secret_heart(
+        &self,
+        secret_heart_id: i64,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>> {
         // target_id 받아서 처리
-        self.repository.update_secret_heart(secret_heart_id).await?;
+        let target_id = self.repository.update_secret_heart(secret_heart_id).await?;
 
         // 푸시알림 발송
         tracing::info!("[푸시] 알림 발송 - 비밀속마음");
+        if true {
+            let new_notification = NewNotification::new("HEART".to_string(), "abcde".to_string());
+
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(vec![target_id], &new_notification, access_token)
+                .await;
+        }
+
         Ok(())
     }
 
-    async fn send_no_heart(&self, user_id: i64) -> Result<(), Arc<CustomError>> {
+    async fn send_no_heart(
+        &self,
+        user_id: i64,
+        noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
+        access_token: &str,
+    ) -> Result<(), Arc<CustomError>> {
+        // 푸시알림 발송
         tracing::info!("[푸시] 알림 발송 - 비밀속마음 없음 대상: {}", user_id);
+        if true {
+            let new_notification =
+                NewNotification::new("NO_HEART".to_string(), "abcde".to_string());
 
+            // 푸시 알림 발송
+            let _ = noti_service
+                .create_notifications(vec![user_id], &new_notification, access_token)
+                .await;
+        }
         Ok(())
     }
 }
