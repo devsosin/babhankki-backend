@@ -5,13 +5,14 @@ use sqlx::{PgPool, Row};
 use crate::{domain::review::entity::Review, global::errors::CustomError};
 
 pub async fn save_review(pool: &PgPool, review: Review) -> Result<i64, Arc<CustomError>> {
+    // 리뷰 작성은 끝나고나서?
     let result = sqlx::query(
         "
         WITH AuthorityCheck AS (
             SELECT id
             FROM tb_matching m
-            JOIN tb_matching_group g ON g.matching_id = m.id AND g.user_id = $1
-            WHERE m.id = $2
+                JOIN tb_matching_group g ON g.matching_id = m.id AND g.user_id = $1
+            WHERE m.id = $2 AND m.status = 'finish'
         )
         INSERT INTO tb_review (matching_id, user_id, prefer_id, 
                             is_good_restaurant, restaurant_prefer_ids, restaurant_feedback, reason, feedback) 

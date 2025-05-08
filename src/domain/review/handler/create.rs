@@ -19,7 +19,7 @@ struct CreateReviewResponse {
 pub async fn create_review<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Path(matching_id): Path<i32>,
+    Path(review_id): Path<i32>,
     Json(new_review): Json<NewReview>,
 ) -> impl IntoResponse
 where
@@ -30,7 +30,7 @@ where
     }
 
     match usecase
-        .create_review(auth_info.get_user_id(), matching_id, &new_review)
+        .create_review(auth_info.get_user_id(), review_id, &new_review)
         .await
     {
         Ok(id) => {

@@ -8,6 +8,7 @@ use super::entity::{Review, ReviewAnswer};
 use answer::{
     delete::delete_answer, get_list::get_answers, save::save_answer, update::update_answer,
 };
+use get_by_id::get_review;
 use get_list::get_reviews;
 use save::save_review;
 
@@ -18,6 +19,7 @@ mod answer {
     pub mod update;
 }
 
+mod get_by_id;
 mod get_list;
 mod save;
 
@@ -43,6 +45,7 @@ pub trait ReviewRepository: Send + Sync {
         page: i32,
         size: i32,
     ) -> Result<Vec<Review>, Arc<CustomError>>;
+    async fn get_review(&self, user_id: i64, review_id: i64) -> Result<Review, Arc<CustomError>>;
 }
 
 impl ReviewRepoImpl {
@@ -82,5 +85,9 @@ impl ReviewRepository for ReviewRepoImpl {
         size: i32,
     ) -> Result<Vec<Review>, Arc<CustomError>> {
         get_reviews(&self.pool, user_id, page, size).await
+    }
+
+    async fn get_review(&self, user_id: i64, review_id: i64) -> Result<Review, Arc<CustomError>> {
+        get_review(&self.pool, user_id, review_id).await
     }
 }

@@ -47,6 +47,7 @@ pub trait ReviewUsecase: Send + Sync {
         page: i32,
         size: i32,
     ) -> Result<Vec<Review>, Arc<CustomError>>;
+    async fn read_review(&self, user_id: i64, review_id: i64) -> Result<Review, Arc<CustomError>>;
 }
 
 impl<T> ReviewUsecase for ReviewUsecaseImpl<T>
@@ -90,5 +91,9 @@ where
         size: i32,
     ) -> Result<Vec<Review>, Arc<CustomError>> {
         self.repository.get_reviews(user_id, page, size).await
+    }
+
+    async fn read_review(&self, user_id: i64, review_id: i64) -> Result<Review, Arc<CustomError>> {
+        self.repository.get_review(user_id, review_id).await
     }
 }

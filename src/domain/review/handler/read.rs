@@ -1,6 +1,11 @@
 use std::sync::Arc;
 
-use axum::{Extension, extract::Query, http::StatusCode, response::IntoResponse};
+use axum::{
+    Extension,
+    extract::{Path, Query},
+    http::StatusCode,
+    response::IntoResponse,
+};
 use serde::Serialize;
 use validator::Validate;
 
@@ -38,6 +43,26 @@ where
     {
         Ok(result) => {
             let data_response = DataResponse::new(ReviewResponse { reviews: result });
+            (StatusCode::OK, data_response).into_response()
+        }
+        Err(err) => err.as_ref().into_response(),
+    }
+}
+
+pub async fn read_review<T>(
+    Extension(usecase): Extension<Arc<T>>,
+    Extension(auth_info): Extension<AuthInfo>,
+    Path(review_id): Path<i64>,
+) -> impl IntoResponse
+where
+    T: ReviewUsecase,
+{
+    match usecase
+        .read_review(auth_info.get_user_id(), review_id)
+        .await
+    {
+        Ok(result) => {
+            let data_response = DataResponse::new(result);
             (StatusCode::OK, data_response).into_response()
         }
         Err(err) => err.as_ref().into_response(),

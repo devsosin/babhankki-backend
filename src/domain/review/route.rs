@@ -15,7 +15,7 @@ use super::{
             create::create_answer, delete::delete_answer, read::read_answers, update::update_answer,
         },
         create::create_review,
-        read::read_reviews,
+        read::{read_review, read_reviews},
     },
     repository::ReviewRepoImpl,
     usecase::ReviewUsecaseImpl,
@@ -42,10 +42,15 @@ pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
 
     let review_router = Router::new()
         .route(
-            "/{matching_id}",
+            // 실제로는 matching_id
+            "/{review_id}",
             post(create_review::<ReviewUsecaseImpl<ReviewRepoImpl>>),
         )
-        .route("/", get(read_reviews::<ReviewUsecaseImpl<ReviewRepoImpl>>));
+        .route("/", get(read_reviews::<ReviewUsecaseImpl<ReviewRepoImpl>>))
+        .route(
+            "/{review_id}",
+            get(read_review::<ReviewUsecaseImpl<ReviewRepoImpl>>),
+        );
 
     Router::new()
         .merge(review_router)
