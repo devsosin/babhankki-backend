@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
-use sqlx::{PgPool, Row};
+use sqlx::PgPool;
 
 use crate::global::errors::CustomError;
 
-pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomError>> {
-    let result = sqlx::query(
+use super::entity::RoomResult;
+
+pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<RoomResult>, Arc<CustomError>> {
+    let result = sqlx::query_as::<_, RoomResult>(
         r#"INSERT INTO tb_room (matching_id, numbers, contents)
             SELECT matching_id, json_object_agg(user_id, row_num), '{selso}'
             FROM (
@@ -23,7 +25,7 @@ pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomErr
             ) AS numbered_users
             GROUP BY matching_id
             HAVING COUNT(row_num) > 4 -- 5명 이상인 매칭만 컨텐츠룸 생성
-            RETURNING id;
+            RETURNING *;
     "#,
     )
     .fetch_all(pool)
@@ -47,5 +49,5 @@ pub async fn save_content_rooms(pool: &PgPool) -> Result<Vec<i32>, Arc<CustomErr
         )));
     }
 
-    Ok(result.iter().map(|r| r.get("id")).collect::<Vec<i32>>())
+    Ok(result)
 }

@@ -142,23 +142,28 @@ where
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
         access_token: &str,
     ) -> Result<Vec<i32>, Arc<CustomError>> {
-        let id = self.repository.save_content_rooms().await?;
+        let results = self.repository.save_content_rooms().await?;
         // 유저 목록 반환받기
+
+        let mut user_ids: Vec<i64> = vec![];
+        for result in &results {
+            for user_id in result.get_user_ids() {
+                user_ids.push(user_id);
+            }
+        }
 
         // 푸시 알림 발송
         tracing::info!("[푸시] 알림 발송 - 컨텐츠룸 오픈");
-        if false {
+        if true {
             // 푸시알림 발송할 대상 = 그룹 멤버들
             let new_notification = NewNotification::new("OPEN".to_string(), "abcde".to_string());
-            let user_ids: Vec<i64> = Vec::new();
             tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
-            // 푸시 알림 발송
             let _ = noti_service
                 .create_notifications(user_ids, &new_notification, access_token)
                 .await;
         }
 
-        Ok(id)
+        Ok(results.iter().map(|r| r.get_id()).collect())
     }
 
     async fn read_rooms(&self) -> Result<Vec<RoomResponse>, Arc<CustomError>> {
@@ -222,7 +227,7 @@ where
 
         // 푸시 알림 발송
         tracing::info!("[푸시] 알림 발송 - 컨텐츠 추가");
-        if false {
+        if true {
             // 푸시알림 발송할 대상 = 그룹 멤버들
             let mut content_type = String::new();
             if update_room_req.get_content_type().eq("question") {

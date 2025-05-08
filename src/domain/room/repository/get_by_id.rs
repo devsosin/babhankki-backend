@@ -17,7 +17,7 @@ pub async fn get_room_by_id(
         FROM tb_room r
             JOIN tb_matching m ON m.id = r.matching_id
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
-        WHERE r.id = $2 AND r.created_at::date >= CURRENT_DATE
+        WHERE r.id = $2
         GROUP BY r.id",
     )
     .bind(user_id)

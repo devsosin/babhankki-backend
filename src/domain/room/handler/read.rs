@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
-use axum::{Extension, Json, extract::Path, http::StatusCode, response::IntoResponse};
+use axum::{Extension, extract::Path, http::StatusCode, response::IntoResponse};
 use serde::Serialize;
-use serde_json::json;
 
 use crate::{
     domain::room::{dto::response::RoomResponse, usecase::RoomUsecase},

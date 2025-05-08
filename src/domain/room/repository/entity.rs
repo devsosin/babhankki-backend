@@ -34,6 +34,14 @@ impl RoomResult {
         numbers
     }
 
+    pub fn get_id(&self) -> i32 {
+        self.id
+    }
+
+    pub fn get_user_ids(&self) -> Vec<i64> {
+        self.get_numbers().iter().map(|(k, _)| *k).collect()
+    }
+
     pub fn to_reponse(&self) -> RoomResponse {
         RoomResponse::new(self.get_numbers(), self.contents.clone())
     }

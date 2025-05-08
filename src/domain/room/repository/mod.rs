@@ -56,7 +56,7 @@ pub struct RoomRepoImpl {
 // pagination struct
 
 pub trait RoomRepository: Send + Sync {
-    async fn save_content_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>>;
+    async fn save_content_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>>;
     async fn get_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>>;
     async fn get_room(&self, user_id: i64, room_id: i32) -> Result<RoomResult, Arc<CustomError>>;
     async fn update_content_room(
@@ -123,7 +123,7 @@ impl RoomRepoImpl {
 }
 
 impl RoomRepository for RoomRepoImpl {
-    async fn save_content_rooms(&self) -> Result<Vec<i32>, Arc<CustomError>> {
+    async fn save_content_rooms(&self) -> Result<Vec<RoomResult>, Arc<CustomError>> {
         save_content_rooms(&self.pool).await
     }
 
