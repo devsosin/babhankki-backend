@@ -14,7 +14,7 @@ pub async fn get_near_matching(
         r#"
         SELECT m.id as id, m.status, m.target_dt,
             row_to_json(r) as restaurant,
-            row_to_json(rm) as room,
+            rm.id as room_id
         FROM tb_matching m
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
             JOIN tb_restaurant r ON m.restaurant_id = r.id

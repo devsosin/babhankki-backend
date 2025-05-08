@@ -105,20 +105,9 @@ where
         matching_id: i32,
     ) -> Result<MatchingDetail, Arc<CustomError>> {
         match self.repository.get_matching(user_id, matching_id).await {
-            Ok(matching_result) => {
-                let rst = Some(matching_result.get_restaurant());
-                let review = matching_result.get_review();
-
-                return Ok(MatchingDetail::from_matching(
-                    matching_result.get_id() as i64,
-                    matching_result.get_status(),
-                    matching_result.get_target_dt(),
-                    rst,
-                    None,
-                    review,
-                ));
+            Ok(result) => {
+                return Ok(result.to_response());
             }
-
             Err(e) => Err(e),
         }?;
 
@@ -178,16 +167,11 @@ where
     }
 
     async fn get_nearby_matching(&self, user_id: i64) -> Result<MatchingDetail, Arc<CustomError>> {
-        let matching_result = self.repository.get_near_matching(user_id).await?;
-
-        return Ok(MatchingDetail::from_matching(
-            matching_result.get_id() as i64,
-            matching_result.get_status(),
-            matching_result.get_target_dt(),
-            Some(matching_result.get_restaurant()),
-            matching_result.get_room(),
-            None,
-        ));
+        Ok(self
+            .repository
+            .get_near_matching(user_id)
+            .await?
+            .to_response())
     }
 
     async fn read_matchings(

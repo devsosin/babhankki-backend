@@ -7,7 +7,7 @@ use sqlx::{Row, postgres::PgRow};
 
 use crate::domain::matching::dto::{
     group::response::GroupMemberResponse,
-    response::{MatchingResponse, MatchingReview, Restaurant, Room},
+    response::{MatchingDetail, MatchingResponse, Restaurant},
 };
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Clone)]
@@ -18,6 +18,8 @@ pub struct MatchingResult {
     restaurant: Restaurant,
     is_participated: bool,
     participants: Vec<Participant>,
+    room_id: Option<i32>,
+    review_id: Option<i64>,
 }
 
 impl MatchingResult {
@@ -28,6 +30,8 @@ impl MatchingResult {
         restaurant: Restaurant,
         is_participated: bool,
         participants: Vec<Participant>,
+        room_id: Option<i32>,
+        review_id: Option<i64>,
     ) -> Self {
         Self {
             id,
@@ -36,6 +40,8 @@ impl MatchingResult {
             restaurant,
             is_participated,
             participants,
+            room_id,
+            review_id,
         }
     }
 
@@ -67,6 +73,8 @@ impl MatchingResult {
             self.restaurant.clone(),
             interests,
             self.participants.iter().map(|p| p.gender).collect(),
+            self.room_id,
+            self.review_id,
         )
     }
 }
@@ -91,6 +99,8 @@ impl<'r> sqlx::FromRow<'r, PgRow> for MatchingResult {
         let participants_json: Value = row.try_get("participants")?;
         let participants: Vec<Participant> = serde_json::from_value(participants_json)
             .map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
+        let room_id: Option<i32> = row.try_get("room_id").unwrap_or(None);
+        let review_id: Option<i64> = row.try_get("review_id").unwrap_or(None);
 
         Ok(Self::new(
             id,
@@ -99,6 +109,8 @@ impl<'r> sqlx::FromRow<'r, PgRow> for MatchingResult {
             restaurant,
             is_participated,
             participants,
+            room_id,
+            review_id,
         ))
     }
 }
@@ -110,32 +122,23 @@ pub struct NearMatchingResult {
     target_dt: NaiveDate,
 
     restaurant: Value,
-    room: Option<Value>,
+    room_id: Option<i32>,
 }
 
 impl NearMatchingResult {
-    pub fn get_id(&self) -> i32 {
-        self.id
-    }
-
-    pub fn get_status(&self) -> &str {
-        &self.status
-    }
-
-    pub fn get_target_dt(&self) -> NaiveDate {
-        self.target_dt
-    }
-
-    pub fn get_restaurant(&self) -> Restaurant {
+    fn get_restaurant(&self) -> Restaurant {
         serde_json::from_value(self.restaurant.clone()).unwrap()
     }
 
-    pub fn get_room(&self) -> Option<Room> {
-        if let Some(room) = &self.room {
-            return Some(serde_json::from_value(room.clone()).unwrap());
-        }
-
-        None
+    pub fn to_response(&self) -> MatchingDetail {
+        MatchingDetail::from_matching(
+            self.id as i64,
+            &self.status,
+            self.target_dt,
+            Some(self.get_restaurant()),
+            self.room_id,
+            None,
+        )
     }
 }
 
@@ -146,32 +149,23 @@ pub struct MatchingDetailResult {
     target_dt: NaiveDate,
 
     restaurant: Value,
-    review: Option<Value>,
+    review_id: Option<i64>,
 }
 
 impl MatchingDetailResult {
-    pub fn get_id(&self) -> i32 {
-        self.id
-    }
-
-    pub fn get_status(&self) -> &str {
-        &self.status
-    }
-
-    pub fn get_target_dt(&self) -> NaiveDate {
-        self.target_dt
-    }
-
     pub fn get_restaurant(&self) -> Restaurant {
         serde_json::from_value(self.restaurant.clone()).unwrap()
     }
 
-    pub fn get_review(&self) -> Option<MatchingReview> {
-        if let Some(review) = &self.review {
-            return Some(serde_json::from_value(review.clone()).unwrap());
-        }
-
-        None
+    pub fn to_response(&self) -> MatchingDetail {
+        MatchingDetail::from_matching(
+            self.id as i64,
+            &self.status,
+            self.target_dt,
+            Some(self.get_restaurant()),
+            None,
+            self.review_id,
+        )
     }
 }
 

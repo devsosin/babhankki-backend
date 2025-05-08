@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::matching::constants::status::MatchingStatus;
@@ -15,6 +15,8 @@ pub struct MatchingResponse {
     restaurant: Restaurant,
     interests: Vec<String>,
     genders: Vec<bool>,
+    room_id: Option<i32>,
+    review_id: Option<i64>,
 }
 
 impl MatchingResponse {
@@ -26,6 +28,8 @@ impl MatchingResponse {
         restaurant: Restaurant,
         interests: Vec<String>,
         genders: Vec<bool>,
+        room_id: Option<i32>,
+        review_id: Option<i64>,
     ) -> Self {
         Self {
             id,
@@ -35,6 +39,8 @@ impl MatchingResponse {
             restaurant,
             interests,
             genders,
+            room_id,
+            review_id,
         }
     }
 }
@@ -46,8 +52,8 @@ pub struct MatchingDetail {
     status: MatchingStatus,
     target_dt: Option<NaiveDate>,
     restaurant: Option<Restaurant>,
-    room: Option<Room>,
-    review: Option<MatchingReview>,
+    room_id: Option<i32>,
+    review_id: Option<i64>,
 }
 
 impl MatchingDetail {
@@ -57,8 +63,8 @@ impl MatchingDetail {
             status: MatchingStatus::NONE,
             target_dt: None,
             restaurant: None,
-            room: None,
-            review: None,
+            room_id: None,
+            review_id: None,
         }
     }
 
@@ -67,8 +73,8 @@ impl MatchingDetail {
         status: &str,
         target_dt: NaiveDate,
         restaurant: Option<Restaurant>,
-        room: Option<Room>,
-        review: Option<MatchingReview>,
+        room_id: Option<i32>,
+        review_id: Option<i64>,
     ) -> Self {
         // 식당 정보 확인
         Self {
@@ -76,8 +82,8 @@ impl MatchingDetail {
             status: MatchingStatus::from_str(status).unwrap(),
             target_dt: Some(target_dt),
             restaurant,
-            room,
-            review,
+            room_id,
+            review_id,
         }
     }
 }
@@ -90,27 +96,4 @@ pub struct Restaurant {
     image_key: String,
     city: String,
     region: String,
-}
-
-#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
-pub struct Room {
-    id: i32,
-    created_at: NaiveDateTime,
-}
-
-#[derive(Debug, Serialize, Deserialize, PartialEq, Clone)]
-pub struct MatchingReview {
-    id: i32,
-
-    // 별점
-    rating: i32,
-
-    // 식당 선호여부
-    is_good_restaurant: bool,
-
-    prefer_id: i64,
-    reason: String,
-
-    feedback: String,
-    created_at: NaiveDateTime,
 }

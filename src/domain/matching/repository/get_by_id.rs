@@ -15,7 +15,7 @@ pub async fn get_matching(
         "
         SELECT m.id as id, m.status as status, m.target_dt as target_dt,
             row_to_json(r) as restaurant,
-            row_to_json(rv) as review
+            rv.id as review_id
         FROM tb_matching m
             JOIN tb_group g ON m.id = g.matching_id AND g.user_id = $1
             JOIN tb_restaurant r ON m.restaurant_id = r.id
