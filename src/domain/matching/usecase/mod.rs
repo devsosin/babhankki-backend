@@ -50,7 +50,6 @@ pub trait MatchingUsecase: Send + Sync {
     async fn finish_matching(
         &self,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
 
     async fn create_group(
@@ -58,14 +57,12 @@ pub trait MatchingUsecase: Send + Sync {
         user_id: i64,
         matching_id: i32,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<i64, Arc<CustomError>>;
     async fn delete_group(
         &self,
         user_id: i64,
         matching_id: i32,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
     async fn update_group(&self, user_id: i64, matching_id: i32) -> Result<(), Arc<CustomError>>;
 
@@ -119,7 +116,6 @@ where
         user_id: i64,
         matching_id: i32,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<i64, Arc<CustomError>> {
         let (id, user_ids) = self.repository.save_group(user_id, matching_id).await?;
 
@@ -130,7 +126,7 @@ where
             tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(user_ids, &new_notification, access_token)
+                .create_notifications(user_ids, &new_notification)
                 .await;
         }
 
@@ -142,7 +138,6 @@ where
         user_id: i64,
         matching_id: i32,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         self.repository.delete_group(user_id, matching_id).await?;
 
@@ -155,7 +150,7 @@ where
             tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(user_ids, &new_notification, access_token)
+                .create_notifications(user_ids, &new_notification)
                 .await;
         }
 
@@ -193,7 +188,6 @@ where
     async fn finish_matching(
         &self,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         let user_ids = self.repository.finish_matching().await?;
 
@@ -203,7 +197,7 @@ where
 
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(user_ids, &new_notification, access_token)
+                .create_notifications(user_ids, &new_notification)
                 .await;
         }
 

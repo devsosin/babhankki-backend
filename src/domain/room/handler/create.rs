@@ -4,7 +4,6 @@ use axum::{Extension, extract::State, http::StatusCode, response::IntoResponse};
 use serde::Serialize;
 
 use crate::{
-    SharedTokenManager,
     domain::{
         notification::{repository::NotificationRepoImpl, usecase::NotificationUsecaseImpl},
         room::usecase::RoomUsecase,
@@ -21,7 +20,6 @@ struct CreateRoomesponse {
 pub async fn create_content_rooms<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Extension(mut token_manager): Extension<SharedTokenManager>,
     State(notification): State<Arc<NotificationUsecaseImpl<NotificationRepoImpl>>>,
 ) -> impl IntoResponse
 where
@@ -30,10 +28,8 @@ where
     if !auth_info.is_admin() {
         return CustomError::Unauthorized("Not Admin".to_string()).into_response();
     }
-    let mut token_manager_guard = token_manager.lock().await;
-    let fcm_access_token = token_manager_guard.get_token().await.unwrap();
 
-    match usecase.create_rooms(&notification, &fcm_access_token).await {
+    match usecase.create_rooms(&notification).await {
         Ok(ids) => {
             let target_ids = ids
                 .iter()

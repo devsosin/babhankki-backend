@@ -44,7 +44,6 @@ pub trait RoomUsecase: Send + Sync {
     async fn create_rooms(
         &self,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<Vec<i32>, Arc<CustomError>>;
     async fn read_rooms(&self) -> Result<Vec<RoomResponse>, Arc<CustomError>>;
     async fn read_room(&self, user_id: i64, room_id: i32)
@@ -54,7 +53,6 @@ pub trait RoomUsecase: Send + Sync {
         room_id: i32,
         update_room_req: &UpdateRoomRequest,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
 
     async fn create_selso_quiz(
@@ -123,13 +121,11 @@ pub trait RoomUsecase: Send + Sync {
         &self,
         secret_heart_id: i64,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
     async fn send_no_heart(
         &self,
         user_id: i64,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>>;
 }
 
@@ -140,7 +136,6 @@ where
     async fn create_rooms(
         &self,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<Vec<i32>, Arc<CustomError>> {
         let results = self.repository.save_content_rooms().await?;
         // 유저 목록 반환받기
@@ -159,7 +154,7 @@ where
             let new_notification = NewNotification::new("OPEN".to_string(), "abcde".to_string());
             tracing::info!("확정 푸시 알림 발송 대상: {:?}", user_ids);
             let _ = noti_service
-                .create_notifications(user_ids, &new_notification, access_token)
+                .create_notifications(user_ids, &new_notification)
                 .await;
         }
 
@@ -193,7 +188,6 @@ where
         room_id: i32,
         update_room_req: &UpdateRoomRequest,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         match update_room_req.get_content_type() {
             "question" => {
@@ -241,7 +235,7 @@ where
 
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(user_ids, &new_notification, access_token)
+                .create_notifications(user_ids, &new_notification)
                 .await;
         }
 
@@ -380,7 +374,6 @@ where
         &self,
         secret_heart_id: i64,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         // target_id 받아서 처리
         let target_id = self.repository.update_secret_heart(secret_heart_id).await?;
@@ -392,7 +385,7 @@ where
 
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(vec![target_id], &new_notification, access_token)
+                .create_notifications(vec![target_id], &new_notification)
                 .await;
         }
 
@@ -403,7 +396,6 @@ where
         &self,
         user_id: i64,
         noti_service: &NotificationUsecaseImpl<NotificationRepoImpl>,
-        access_token: &str,
     ) -> Result<(), Arc<CustomError>> {
         // 푸시알림 발송
         tracing::info!("[푸시] 알림 발송 - 비밀속마음 없음 대상: {}", user_id);
@@ -413,7 +405,7 @@ where
 
             // 푸시 알림 발송
             let _ = noti_service
-                .create_notifications(vec![user_id], &new_notification, access_token)
+                .create_notifications(vec![user_id], &new_notification)
                 .await;
         }
         Ok(())

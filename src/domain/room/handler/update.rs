@@ -8,7 +8,6 @@ use axum::{
 };
 
 use crate::{
-    SharedTokenManager,
     domain::{
         notification::{repository::NotificationRepoImpl, usecase::NotificationUsecaseImpl},
         room::{dto::request::UpdateRoomRequest, usecase::RoomUsecase},
@@ -20,7 +19,6 @@ use crate::{
 pub async fn update_content_room<T>(
     Extension(usecase): Extension<Arc<T>>,
     Extension(auth_info): Extension<AuthInfo>,
-    Extension(mut token_manager): Extension<SharedTokenManager>,
     State(notification): State<Arc<NotificationUsecaseImpl<NotificationRepoImpl>>>,
     Path(room_id): Path<i32>,
     Json(update_room_req): Json<UpdateRoomRequest>,
@@ -36,11 +34,8 @@ where
         return CustomError::ValidationError("Contents is empty".to_string()).into_response();
     }
 
-    let mut token_manager_guard = token_manager.lock().await;
-    let fcm_access_token = token_manager_guard.get_token().await.unwrap();
-
     match usecase
-        .update_content_room(room_id, &update_room_req, &notification, &fcm_access_token)
+        .update_content_room(room_id, &update_room_req, &notification)
         .await
     {
         Ok(_) => {

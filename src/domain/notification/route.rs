@@ -17,7 +17,7 @@ use super::{
 
 pub fn get_router(pool: &Arc<PgPool>) -> Router<AppState> {
     let repository = NotificationRepoImpl::new(pool.clone());
-    let usecase = NotificationUsecaseImpl::new(repository);
+    let usecase = NotificationUsecaseImpl::new(repository, None);
 
     Router::new()
         .route(

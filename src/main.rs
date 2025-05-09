@@ -110,8 +110,10 @@ async fn main() {
 
     let bucket = Arc::new(get_bucket());
 
-    let notification_service =
-        NotificationUsecaseImpl::new(NotificationRepoImpl::new(pool.clone()));
+    let notification_service = NotificationUsecaseImpl::new(
+        NotificationRepoImpl::new(pool.clone()),
+        Some(shared_token_manager),
+    );
 
     // routers
     let auth_router = auth_router(&pool, &auth_config);
@@ -147,8 +149,7 @@ async fn main() {
         .nest("/interest", interest_router)
         .nest("/report", report_router)
         .nest("/push", push_router)
-        .layer(axum::middleware::from_fn_with_state(auth_config, verify))
-        .layer(Extension(shared_token_manager));
+        .layer(axum::middleware::from_fn_with_state(auth_config, verify));
 
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::exact("http://localhost".parse().unwrap())) // Replace with your frontend origin
