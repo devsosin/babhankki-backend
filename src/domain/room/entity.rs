@@ -9,27 +9,14 @@ use sqlx::{Row, postgres::PgRow};
 pub struct Room {
     id: Option<i32>,
     matching_id: i32,
-    numbers: String,
+    numbers: Value,
     contents: String,
     created_at: Option<NaiveDateTime>,
 }
 
 impl Room {
-    pub fn new(matching_id: i32, numbers: String, contents: String) -> Self {
-        Self {
-            id: None,
-            matching_id,
-            numbers,
-            contents,
-            created_at: None,
-        }
-    }
-
-    pub fn get_matching_id(&self) -> i32 {
-        self.matching_id
-    }
-    pub fn get_numbers(&self) -> &str {
-        &self.numbers
+    pub fn get_numbers(&self) -> HashMap<i64, i32> {
+        serde_json::from_value(self.numbers.clone()).unwrap()
     }
 }
 
@@ -41,8 +28,6 @@ pub struct SelsoQuiz {
     answer: HashMap<String, bool>,
     is_open: Option<bool>,
 }
-
-// jsonfield
 
 impl<'r> sqlx::FromRow<'r, PgRow> for SelsoQuiz {
     fn from_row(row: &'r PgRow) -> Result<Self, sqlx::Error> {

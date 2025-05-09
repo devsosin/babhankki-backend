@@ -56,3 +56,90 @@ pub async fn update_matching(
     let ids = result.iter().map(|r| r.get("user_id")).collect();
     Ok(ids)
 }
+
+pub async fn add_member_in_room(
+    transaction: &mut Transaction<'_, Postgres>,
+    user_id: i64,
+    matching_id: i32,
+) -> Result<(), Arc<CustomError>> {
+    let query_str = format!(
+        r#"
+        WITH UnusedNumber AS (
+            SELECT generate_series as num
+            FROM GENERATE_SERIES(1, 6)
+            WHERE NOT generate_series = ANY(SELECT value::INT FROM tb_room, jsonb_each(numbers) WHERE matching_id = $2)
+        )
+        UPDATE tb_room
+        SET numbers[$1] = to_jsonb((SELECT num FROM UnusedNumber LIMIT 1))
+        WHERE matching_id = $2;
+        "#,
+    );
+
+    let query = sqlx::query(&query_str)
+        .bind(user_id.to_string())
+        .bind(matching_id);
+
+    let result = transaction.execute(query).await.map_err(|e| {
+        let err_msg = format!("Error(AddMemberInRoom {}): {:?}", matching_id, e);
+        tracing::error!("{}", err_msg);
+
+        let err = match e {
+            sqlx::Error::Database(_) => CustomError::DatabaseError(e),
+            sqlx::Error::RowNotFound => CustomError::NotFound("Room".to_string()),
+            _ => CustomError::Unexpected(e.into()),
+        };
+        Arc::new(err)
+    });
+
+    if let Err(e) = result {
+        // room 없는건 상관없음
+        let res = match e.as_ref() {
+            CustomError::NotFound(_) => Ok(()),
+            _ => Err(e),
+        };
+
+        res?
+    }
+
+    Ok(())
+}
+
+pub async fn remove_member_in_room(
+    transaction: &mut Transaction<'_, Postgres>,
+    user_id: i64,
+    matching_id: i32,
+) -> Result<(), Arc<CustomError>> {
+    let query_str = r"
+        UPDATE tb_room 
+        SET numbers = numbers - $1
+        WHERE matching_id = $2;
+        ";
+
+    let query = sqlx::query(&query_str)
+        .bind(user_id.to_string())
+        .bind(matching_id);
+
+    let result = transaction.execute(query).await.map_err(|e| {
+        let err_msg = format!("Error(AddMemberInRoom {}): {:?}", matching_id, e);
+        tracing::error!("{}", err_msg);
+
+        let err = match e {
+            sqlx::Error::Database(_) => CustomError::DatabaseError(e),
+            sqlx::Error::RowNotFound => CustomError::NotFound("RemoveMemberRoom".to_string()),
+            _ => CustomError::Unexpected(e.into()),
+        };
+        Arc::new(err)
+    });
+
+    if let Err(e) = result {
+        // room 없는건 상관없음
+        let res = match e.as_ref() {
+            CustomError::NotFound(_) => Ok(()),
+            _ => Err(e),
+        };
+
+        res?
+    }
+
+    Ok(())
+}

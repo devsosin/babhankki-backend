@@ -11,27 +11,13 @@ use crate::domain::room::dto::{
 pub struct RoomResult {
     id: i32,
     matching_id: i32,
-    numbers: String,
+    numbers: Value,
     contents: Vec<String>,
 }
 
 impl RoomResult {
     fn get_numbers(&self) -> HashMap<i64, i32> {
-        let json_value: Value =
-            serde_json::from_str(&self.numbers).unwrap_or(Value::Object(serde_json::Map::new()));
-
-        let mut numbers = HashMap::new();
-        if let Value::Object(map) = json_value {
-            for (key, value) in map {
-                if let Ok(k) = key.parse::<i64>() {
-                    if let Some(v) = value.as_i64() {
-                        numbers.insert(k, v as i32);
-                    }
-                }
-            }
-        }
-
-        numbers
+        serde_json::from_value(self.numbers.clone()).unwrap()
     }
 
     pub fn get_id(&self) -> i32 {

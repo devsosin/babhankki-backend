@@ -11,7 +11,7 @@ use get_list::{get_matchings, get_matchings_with_month};
 use get_near::get_near_matching;
 use group::{delete::delete_group, save::save_group, update::update_group};
 use save::save_matching;
-use update::update_matching;
+use update::{add_member_in_room, remove_member_in_room, update_matching};
 
 mod group {
     pub mod delete;
@@ -105,13 +105,14 @@ impl MatchingRepository for MatchingRepoImpl {
             user_ids = ids;
         }
 
+        // 룸 있으면 번호 추가 부여
+        let _ = add_member_in_room(&mut transaction, user_id, matching_id).await;
+
         transaction.commit().await.map_err(|e| {
             let err_msg = format!("Error(SaveGroup): {:?}", &e);
             tracing::error!("{}", err_msg);
             Arc::new(CustomError::DatabaseError(e.into()))
         })?;
-
-        // 룸 있으면 번호 추가 부여
 
         Ok((id, user_ids))
     }
@@ -121,12 +122,21 @@ impl MatchingRepository for MatchingRepoImpl {
             Ok(tr) => tr,
             Err(e) => return Err(Arc::new(CustomError::DatabaseError(e.into()))),
         };
+
         delete_group(&self.pool, user_id, matching_id).await?;
 
         // 5명 아래가 되면 확정 취소
         let _ = update_matching(&mut transaction, matching_id, MatchingStatus::WAIT).await;
 
         // 룸 있으면 해당 번호 삭제
+        let _ = remove_member_in_room(&mut transaction, user_id, matching_id).await;
+
+        transaction.commit().await.map_err(|e| {
+            let err_msg = format!("Error(DeleteGroup): {:?}", &e);
+            tracing::error!("{}", err_msg);
+            Arc::new(CustomError::DatabaseError(e.into()))
+        })?;
+
         Ok(())
     }
 
